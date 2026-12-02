@@ -2,8 +2,8 @@
 :root{--rates-h:36px;--nav-top:calc(var(--rates-h) + 12px);--nav-h:64px;--nav-offset:calc(var(--nav-top) + var(--nav-h) + 14px);--nav-glass:rgba(34,29,20,.42);--nav-glass-scrolled:rgba(22,19,13,.66);--nav-edge:rgba(255,236,190,.16);--nav-hi:rgba(255,255,255,.12)}
 [data-theme="light"]{--nav-glass:rgba(255,255,255,.55);--nav-glass-scrolled:rgba(255,255,255,.78);--nav-edge:rgba(160,120,40,.24);--nav-hi:rgba(255,255,255,.9)}
 .navbar{position:fixed;top:var(--nav-top);left:0;right:0;margin:0 auto;width:92%;max-width:1360px;z-index:200;border-radius:999px;
-  background:var(--nav-glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
-  border:1px solid var(--nav-edge);box-shadow:0 10px 40px rgba(0,0,0,.28),inset 0 1px 0 var(--nav-hi);transition:var(--tr)}
+  background:var(--nav-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--nav-edge);box-shadow:0 10px 40px rgba(0,0,0,.28),inset 0 1px 0 var(--nav-hi);transition:var(--trp)}
 .navbar.scrolled{background:var(--nav-glass-scrolled);box-shadow:0 14px 48px rgba(0,0,0,.4),inset 0 1px 0 var(--nav-hi)}
 .nav-inner{height:var(--nav-h);padding:0 12px 0 26px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px}
 .nav-logo{display:flex;align-items:center;gap:12px;cursor:pointer;flex-shrink:0}
@@ -18,7 +18,7 @@
 .nav-link.hl:hover{background:rgba(201,168,76,.16)}
 .nav-right{display:flex;align-items:center;gap:4px;margin-left:auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--bdr)}
 @keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
-.nav-icon{width:38px;height:38px;border-radius:50%;border:1px solid transparent;display:grid;place-items:center;color:var(--t2);position:relative;transition:var(--tr)}
+.nav-icon{width:38px;height:38px;border-radius:50%;border:1px solid transparent;display:grid;place-items:center;color:var(--t2);position:relative;transition:var(--trp)}
 .nav-icon:hover{background:rgba(201,168,76,.14);color:var(--gold)}
 .cart-badge{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;background:var(--gold-grad);color:var(--bg);font-size:9px;font-weight:700;display:none;align-items:center;justify-content:center}
 .cart-badge.show{display:flex}
@@ -33,7 +33,7 @@
   border:1px solid transparent;
   display:grid;place-items:center;
   color:var(--t2);
-  transition:var(--tr);
+  transition:var(--trp);
   position:relative;
   overflow:hidden;
   background:transparent;
@@ -89,3 +89,5 @@
   .rb-view{overflow-x:auto}
   .rb-live i,.rb-price{animation:none}
 }
+
+.rb-track{will-change:transform}

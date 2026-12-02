@@ -6,7 +6,7 @@
 .sb-section:last-of-type{border-bottom:none}
 .sb-title{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
 .sb-cats{display:flex;flex-direction:column;gap:4px}
-.sb-cat{text-align:left;padding:8px 12px;border-radius:var(--r);font-size:13px;color:var(--t2);transition:var(--tr)}
+.sb-cat{text-align:left;padding:8px 12px;border-radius:var(--r);font-size:13px;color:var(--t2);transition:var(--trp)}
 .sb-cat:hover,.sb-cat.active{background:rgba(201,168,76,.1);color:var(--gold)}
 .price-slider{-webkit-appearance:none;width:100%;height:3px;background:var(--bg3);border-radius:2px;outline:none;cursor:pointer;margin-bottom:8px}
 .price-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold-grad);border:2px solid var(--bg);cursor:pointer}

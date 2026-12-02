@@ -21,6 +21,8 @@
   --sans:'Inter',system-ui,sans-serif;
   --r:10px;--rg:18px;--rx:28px;
   --tr:.3s cubic-bezier(.4,0,.2,1);
+  /* `transition: all` also animates layout properties; this list is only colour, shadow, opacity and transform. */
+  --trp:color .3s cubic-bezier(.4,0,.2,1),background-color .3s cubic-bezier(.4,0,.2,1),border-color .3s cubic-bezier(.4,0,.2,1),box-shadow .3s cubic-bezier(.4,0,.2,1),opacity .3s cubic-bezier(.4,0,.2,1),transform .3s cubic-bezier(.4,0,.2,1),visibility .3s;
   --ts:.5s cubic-bezier(.34,1.56,.64,1);
 }
 

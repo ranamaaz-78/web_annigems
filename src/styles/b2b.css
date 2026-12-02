@@ -2,7 +2,7 @@
 
 /* ── price / nav tags ── */
 .b2b-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:var(--gold-grad);padding:2px 8px;border-radius:100px;align-self:center}
-.b2b-pill{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--bdr3);background:rgba(201,168,76,.1);padding:5px 12px;border-radius:100px;transition:var(--tr)}
+.b2b-pill{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--bdr3);background:rgba(201,168,76,.1);padding:5px 12px;border-radius:100px;transition:var(--trp)}
 .b2b-pill:hover{background:rgba(201,168,76,.2);color:var(--gold-lt)}
 .b2b-note{background:rgba(201,168,76,.08);border:1px dashed var(--bdr3);color:var(--t2);border-radius:var(--r);padding:12px 14px;font-size:13px;margin-bottom:16px;line-height:1.6}
 .b2b-disc span:last-child{color:#4caf50}

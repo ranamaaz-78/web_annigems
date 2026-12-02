@@ -17,7 +17,7 @@ export default function ProductCardA({ product, showCategory = false }) {
   const outOfStock = !product.inStock;
   const url = `/product/${product.id}`;
   const wished = isWishlisted(product.id);
-  const second = product.hoverImage ?? product.gallery?.[1] ?? null;
+  const second = product.hoverThumb ?? product.hoverImage ?? product.gallery?.[1] ?? null;
   const was = isB2B ? retail : product.originalPrice;
   const onSale = Boolean(was && was > price);
   const off = onSale ? Math.round((1 - price / was) * 100) : 0;
@@ -28,8 +28,8 @@ export default function ProductCardA({ product, showCategory = false }) {
       <Link to={url} className="pc-link">
         <span className="pc-arch">
           <span className="pc-spot" aria-hidden="true" />
-          <img className="pc-img" src={product.image} alt={product.name} loading="lazy" />
-          {second && <img className="pc-img pc-img-2" src={second} alt="" loading="lazy" aria-hidden="true" />}
+          <img className="pc-img" src={product.thumb || product.image} alt={product.name} loading="lazy" decoding="async" />
+          {second && <img className="pc-img pc-img-2" src={second} alt="" loading="lazy" decoding="async" aria-hidden="true" />}
           <span className="pc-frame" aria-hidden="true" />
           <span className="pc-view" aria-hidden="true">
             View piece <i>→</i>

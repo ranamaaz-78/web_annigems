@@ -26,6 +26,9 @@ export function mapProduct(p) {
     badge: p.badge ?? null,
     image: p.image,
     hoverImage: p.hover_image ?? null,
+    // Small WebP copies for cards and lists; the full-size image is for the product page.
+    thumb: p.thumb ?? p.image,
+    hoverThumb: p.hover_thumb ?? p.hover_image ?? null,
     gallery: p.gallery?.length ? p.gallery : p.image ? [p.image] : [],
     metal: p.metal ?? '',
     stone: p.stone ?? '',
@@ -52,7 +55,7 @@ export const mapTestimonial = (t) => ({
   text: t.text,
 });
 
-export const mapCategory = (c) => ({ id: c.slug, apiId: c.id, label: c.name, image: c.image, count: c.count });
+export const mapCategory = (c) => ({ id: c.slug, apiId: c.id, label: c.name, image: c.image, thumb: c.thumb ?? c.image, count: c.count });
 
 export const mapShippingMethod = (m) => ({
   id: m.code,

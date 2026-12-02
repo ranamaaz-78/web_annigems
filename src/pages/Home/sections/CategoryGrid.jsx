@@ -15,7 +15,7 @@ export default function CategoryGrid() {
         {CATEGORIES.map((cat) => (
           <Link className="cat-card" key={cat.id} to={`/shop?cat=${cat.id}`}>
             <div className="cat-img-wrap">
-              <img className="cat-img" src={cat.image} alt={cat.label} loading="lazy" />
+              <img className="cat-img" src={cat.thumb || cat.image} alt={cat.label} loading="lazy" decoding="async" />
               <div className="cat-overlay" />
             </div>
             <div className="cat-body">

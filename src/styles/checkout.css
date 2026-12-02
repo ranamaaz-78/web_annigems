@@ -1,8 +1,8 @@
 /* CHECKOUT */
 .co-wrap{max-width:1100px;margin:0 auto;padding:40px 40px 80px}
 .co-steps{display:flex;align-items:center;justify-content:center;margin-bottom:48px}
-.co-step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--t3);transition:var(--tr)}
-.co-step span{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--t3);display:grid;place-items:center;font-size:12px;transition:var(--tr)}
+.co-step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--t3);transition:var(--trp)}
+.co-step span{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--t3);display:grid;place-items:center;font-size:12px;transition:var(--trp)}
 .co-step.active{color:var(--gold)}
 .co-step.active span{border-color:var(--gold);background:rgba(201,168,76,.12);color:var(--gold)}
 .co-step.done span{border-color:var(--gold);background:var(--gold-grad);color:var(--bg)}
@@ -24,7 +24,7 @@
 .so-time{font-size:11px;color:var(--t3)}
 .so-price{font-size:13px;font-weight:600;color:var(--gold-lt);white-space:nowrap}
 .pay-tabs{display:flex;border-bottom:1px solid var(--bdr);margin-bottom:20px}
-.pay-tab{flex:1;padding:10px;font-size:13px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;transition:var(--tr)}
+.pay-tab{flex:1;padding:10px;font-size:13px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;transition:var(--trp)}
 .pay-tab.active{color:var(--gold);border-color:var(--gold)}
 .pay-form{display:none;flex-direction:column;gap:16px}
 .pay-form.active{display:flex}

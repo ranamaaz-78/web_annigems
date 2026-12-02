@@ -71,8 +71,8 @@ export default function AboutPage() {
           </p>
         </div>
         <div className="ab-collage" data-reveal="scale">
-          <img className="ab-col-main" src="/images/banner_design_ring.jpg" alt="An artisan setting a ruby by hand" data-parallax="0.08" />
-          <img className="ab-col-small" src="/images/ring2_sapphire.jpg" alt="A finished sapphire halo ring" />
+          <img className="ab-col-main" src="/images/w800/banner_design_ring.webp" alt="An artisan setting a ruby by hand" data-parallax="0.08" />
+          <img className="ab-col-small" src="/images/w800/ring2_sapphire.webp" alt="A finished sapphire halo ring" />
           <span className="ab-col-badge">
             <b>{BRAND.since}</b>
             <small>Est. Mumbai</small>
@@ -153,7 +153,7 @@ export default function AboutPage() {
 
       {/* ── Call to action ── */}
       <section className="ab-cta" data-reveal="up">
-        <img src="/images/ring1_diamond.jpg" alt="" />
+        <img src="/images/w800/ring1_diamond.webp" alt="" loading="lazy" decoding="async" />
         <div className="ab-cta-shade" />
         <div className="ab-cta-body">
           <p className="ab-ey">Begin your piece</p>

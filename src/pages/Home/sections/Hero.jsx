@@ -48,9 +48,8 @@ export default function Hero() {
   return (
     <section className="hero" ref={root}>
       <div className="hero-img-wrap">
-        {/* Same image in both themes; CSS swaps visibility and overlay per theme */}
-        <img className="hero-banner hero-banner-dark" src={image} alt={`${BRAND.name} fine jewelry`} />
-        <img className="hero-banner hero-banner-light" src={image} alt="" aria-hidden="true" />
+        {/* One image for both themes; CSS changes only the overlay and brightness per theme */}
+        <img className="hero-banner" src={image} alt={`${BRAND.name} fine jewelry`} fetchPriority="high" decoding="async" />
         <div className="hero-grad" />
       </div>
       <div className="hero-content">

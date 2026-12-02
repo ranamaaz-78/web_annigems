@@ -16,7 +16,7 @@
 .ft-title em{font-style:italic;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .ft-sub{margin-top:12px;font-size:14px;color:var(--t3)}
 .ft-cta-btns{display:flex;gap:12px;flex-wrap:wrap}
-.ft-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;border:1px solid var(--bdr3);color:var(--t1);font-size:13px;font-weight:600;transition:var(--tr)}
+.ft-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;border:1px solid var(--bdr3);color:var(--t1);font-size:13px;font-weight:600;transition:var(--trp)}
 .ft-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.08)}
 
 .ft-main{display:grid;grid-template-columns:minmax(240px,1fr) 2.4fr;gap:48px;padding:44px 52px}

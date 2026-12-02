@@ -142,7 +142,7 @@ export default function ContactPage() {
         {/* ── Atelier: photo, address, hours, map ── */}
         <aside className="ct-card ct-atelier" data-reveal="right">
           <div className="ct-atelier-img">
-            <img src="/images/banner_design_ring.jpg" alt={`The ${BRAND.name} atelier`} />
+            <img src="/images/w800/banner_design_ring.webp" alt={`The ${BRAND.name} atelier`} />
             <span className="ct-atelier-tag">Visit the atelier</span>
           </div>
           <ul className="ct-info">

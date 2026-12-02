@@ -89,7 +89,7 @@ export default function SearchOverlay() {
           <div className="search-best">
             {pickBestsellers().map((p) => (
               <button type="button" className="search-best-item" key={p.id} onClick={() => openProduct(p.id)}>
-                <img src={p.image} alt="" />
+                <img src={p.thumb || p.image} alt="" decoding="async" />
                 <span className="sr-name">{p.name}</span>
                 <span className="sr-cat">{formatPrice(productPrice(p).price)}</span>
               </button>
@@ -104,7 +104,7 @@ export default function SearchOverlay() {
           ) : (
             results.map((p) => (
               <button className="sr-item" key={p.id} onClick={() => openProduct(p.id)}>
-                <img src={p.image} alt={p.name} />
+                <img src={p.thumb || p.image} alt={p.name} decoding="async" />
                 <div>
                   <p className="sr-name">{p.name}</p>
                   <p className="sr-cat">

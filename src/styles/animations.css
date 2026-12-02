@@ -7,8 +7,14 @@ html.lenis,html.lenis body{height:auto}
 .pt-logo{font-size:44px;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 [data-magnetic]{will-change:transform}
 @media (prefers-reduced-motion:reduce){.page-transition{display:none}}
-.navbar{transition:var(--tr),transform .45s cubic-bezier(.4,0,.2,1)}
+.navbar{transition:background-color .3s,border-color .3s,box-shadow .3s,transform .5s cubic-bezier(.16,1,.3,1)}
 .navbar.nav-hidden{transform:translateY(calc(-100% - var(--nav-top) - 10px))}
 .navbar:hover,.navbar:focus-within{transform:none}
 [data-magnetic]{transition:box-shadow var(--tr),background var(--tr),color var(--tr),border-color var(--tr),opacity var(--tr)}
 .hero-ctas>*{transition:box-shadow var(--tr),background var(--tr),color var(--tr),border-color var(--tr)}
+
+/* While the page is moving, content under a stationary pointer must not start hover animations
+   (cards lifting, panels growing...). One inherited property on <main>; real mice only. */
+@media (hover:hover){
+  html.is-scrolling .app-main{pointer-events:none}
+}

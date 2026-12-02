@@ -9,7 +9,7 @@ export default function DesignRingBanner() {
   return (
     <Link className="drb" to={b.cta?.to || '/design-your-ring'}>
       <div className="drb-img">
-        <img src="/images/banner_design_ring.jpg" alt="Design your ring" data-parallax="0.12" />
+        <img src="/images/banner_design_ring.webp" decoding="async" alt="Design your ring" data-parallax="0.12" />
         <div className="drb-overlay" />
       </div>
       <div className="drb-content">
