@@ -87,23 +87,71 @@
 @media(max-height:960px){.hero-scroll{display:none}}
 @media(max-width:480px){.hero-ey{font-size:9.5px;letter-spacing:.12em;padding:7px 12px}}
 
-/* SHOP BY STONE */
-.stones-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.stone-card{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:34px 18px 26px;border-radius:var(--rx);border:1px solid var(--bdr);background:var(--bg1);transition:transform var(--tr),border-color var(--tr),box-shadow var(--tr)}
-.stone-glow{position:absolute;inset:-20% -20% 30%;z-index:-1;background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--stone) 38%,transparent),transparent 70%);opacity:.75;transition:opacity var(--tr),transform .6s ease}
-.stone-card .gem-icon{margin-bottom:12px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.stone-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--stone) 55%,transparent);box-shadow:0 18px 44px rgba(0,0,0,.3)}
-.stone-card:hover .stone-glow{opacity:1;transform:scale(1.12)}
-.stone-card:hover .gem-icon{transform:rotate(-12deg) scale(1.08)}
-.stone-name{font-family:var(--serif);font-size:26px;line-height:1.1}
-.stone-note{font-size:12px;color:var(--t3)}
-.stone-count{margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-@media(max-width:768px){
-  .stones-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-  .stone-card{padding:24px 12px 18px}
-  .stone-card .gem-icon{width:72px;height:72px}
-  .stone-name{font-size:21px}
+/* SHOP BY STONE: gallery of tall panels; the active one opens wide and tells the stone's story */
+.sbs{width:92%;max-width:1360px;margin:0 auto;padding:110px 0 30px}
+.sbs-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap;margin-bottom:40px}
+.sbs-ey{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.sbs-title{font-family:var(--serif);font-size:clamp(38px,4.6vw,64px);font-weight:300;line-height:1}
+.sbs-title em{font-style:italic;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sbs-intro{max-width:360px;font-size:14.5px;line-height:1.75;color:var(--t2)}
+
+.sbs-gallery{display:flex;gap:14px;height:min(560px,62vh);min-height:440px}
+.sbs-panel{position:relative;flex:1 1 0;min-width:0;overflow:hidden;isolation:isolate;border-radius:24px;color:#f6efe2;background:#0a0805;
+  transition:flex-grow .8s cubic-bezier(.2,.75,.2,1),box-shadow .6s ease}
+.sbs-panel.on{flex-grow:3.2;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.sbs-panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(.85) brightness(.8);
+  transform:scale(1.15);transition:transform 1.2s cubic-bezier(.2,.75,.2,1),filter .8s ease}
+.sbs-panel.on img{transform:translateX(24%) scale(1.02);filter:saturate(1.05) brightness(1)}
+/* open panel: darker on the left where the story sits */
+.sbs-panel::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,6,4,.92) 0%,rgba(8,6,4,.6) 34%,transparent 62%);opacity:0;transition:opacity .8s ease}
+.sbs-panel.on::before{opacity:1}
+/* stone-coloured wash rising from the bottom */
+.sbs-tint{position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,color-mix(in srgb,var(--stone) 55%,#0a0805) 0%,color-mix(in srgb,var(--stone) 18%,transparent) 38%,transparent 60%),linear-gradient(0deg,rgba(8,6,4,.75),transparent 55%);
+  opacity:.9;transition:opacity .8s ease}
+.sbs-panel::after{content:'';position:absolute;inset:10px;border-radius:17px;border:1px solid rgba(241,220,155,.0);pointer-events:none;transition:border-color .8s ease}
+.sbs-panel.on::after{border-color:rgba(241,220,155,.4)}
+
+.sbs-num{position:absolute;top:20px;left:22px;font-family:var(--serif);font-size:15px;letter-spacing:.1em;color:rgba(246,239,226,.7)}
+/* closed panels: the name runs up the panel */
+.sbs-vert{position:absolute;left:50%;bottom:28px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;white-space:nowrap;
+  font-family:var(--serif);font-size:30px;letter-spacing:.06em;color:#f6efe2;transition:opacity .35s ease}
+.sbs-panel.on .sbs-vert{opacity:0}
+
+/* open panel: the story */
+.sbs-body{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:6px;padding:0 34px 32px;max-width:400px;
+  opacity:0;transform:translateY(16px);transition:opacity .45s ease .05s,transform .6s cubic-bezier(.2,.75,.2,1)}
+.sbs-panel.on .sbs-body{opacity:1;transform:none;transition-delay:.25s}
+.sbs-month{font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#f1dc9b}
+.sbs-name{font-family:var(--serif);font-size:clamp(40px,4vw,60px);font-weight:300;line-height:1}
+.sbs-line{font-family:var(--serif);font-style:italic;font-size:19px;color:#f1dc9b}
+.sbs-text{font-size:14px;line-height:1.65;color:rgba(246,239,226,.82);max-width:340px}
+.sbs-cta{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:10px;padding:11px 20px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1a1710;background:var(--gold-grad)}
+.sbs-cta i{font-style:normal;transition:transform .3s ease}
+.sbs-panel:hover .sbs-cta i{transform:translateX(4px)}
+
+/* tablets: shorter gallery */
+@media(max-width:1024px){
+  .sbs-gallery{height:480px;min-height:0}
+  .sbs-body{padding:0 24px 26px}
 }
+/* phones: a swipeable row of cards, every card shows its story */
+@media(max-width:700px){
+  .sbs{width:100%;padding:72px 0 20px}
+  .sbs-head{padding:0 4%;margin-bottom:24px}
+  .sbs-gallery{height:auto;min-height:0;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4% 8px;scrollbar-width:none}
+  .sbs-gallery::-webkit-scrollbar{display:none}
+  .sbs-panel,.sbs-panel.on{flex:0 0 78%;height:440px;scroll-snap-align:center;box-shadow:none}
+  .sbs-panel img,.sbs-panel.on img{height:56%;transform:none;filter:none}
+  .sbs-panel::before{display:none}
+  .sbs-tint{background:linear-gradient(0deg,color-mix(in srgb,var(--stone) 45%,#0a0805) 0%,#0a0805 46%,transparent 56%)}
+  .sbs-panel::after{border-color:rgba(241,220,155,.3)}
+  .sbs-vert{display:none}
+  .sbs-body{opacity:1;transform:none;padding:0 22px 24px}
+  .sbs-name{font-size:40px}
+}
+@media(prefers-reduced-motion:reduce){.sbs-panel,.sbs-panel img,.sbs-body{transition:none}}
 
 /* NEWSLETTER: photo + form card */
 .nl-section{padding:40px 0 0;background:none;border-top:0}
