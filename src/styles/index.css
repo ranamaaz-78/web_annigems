@@ -1,4 +1,4 @@
-/* Global stylesheet entry — order matters: tokens → base → components/pages → responsive → light-theme overrides */
+/* Global stylesheet entry — order matters: tokens → base → components/pages → responsive */
 @import './tokens.css';
 @import './base.css';
 @import './navbar.css';
@@ -15,4 +15,3 @@
 @import './pages.css';
 @import './b2b.css';
 @import './responsive.css';
-@import './theme-light.css';

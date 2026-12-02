@@ -5,7 +5,6 @@ import { useShop } from '../../hooks/useShop';
 import { useUI } from '../../hooks/useUI';
 import { BagIcon, HeartIcon, SearchIcon, UserIcon } from '../common/Icons';
 import Logo from '../common/Logo';
-import ThemeToggle from '../common/ThemeToggle';
 
 const navClass = ({ isActive }) => `nav-link${isActive ? ' active' : ''}`;
 
@@ -70,7 +69,6 @@ export default function Navbar() {
           <Link className="nav-icon" to={isB2B ? '/b2b' : user ? '/account' : '/login'} title={user ? 'My account' : 'Sign in'} aria-label="Account">
             {user ? <span className="nav-av">{user.firstName[0]}</span> : <UserIcon />}
           </Link>
-          <ThemeToggle />
           <button className="hamburger" onClick={toggleMenu} aria-label="Open menu">
             <span />
             <span />

@@ -1,5 +1,5 @@
-/* ─── DARK MODE (default) ─── */
-:root,[data-theme="dark"]{
+/* ─── COLOURS & TOKENS (the site is dark only) ─── */
+:root{
   --gold:#c9a84c;--gold-lt:#e8c97a;--gold-pale:#f5e4a8;--gold-dk:#7a5c14;
   --gold-grad:linear-gradient(135deg,#f5e4a8 0%,#c9a84c 45%,#7a5c14 100%);
   /* Improved: warmer, slightly lighter dark backgrounds */
@@ -24,22 +24,4 @@
   /* `transition: all` also animates layout properties; this list is only colour, shadow, opacity and transform. */
   --trp:color .3s cubic-bezier(.4,0,.2,1),background-color .3s cubic-bezier(.4,0,.2,1),border-color .3s cubic-bezier(.4,0,.2,1),box-shadow .3s cubic-bezier(.4,0,.2,1),opacity .3s cubic-bezier(.4,0,.2,1),transform .3s cubic-bezier(.4,0,.2,1),visibility .3s;
   --ts:.5s cubic-bezier(.34,1.56,.64,1);
-}
-
-/* ─── LIGHT MODE ─── */
-[data-theme="light"]{
-  --bg:#faf8f4;--bg1:#ffffff;--bg2:#f5f1ea;--bg3:#ede8de;
-  --bdr:rgba(160,120,40,.15);--bdr2:rgba(160,120,40,.28);--bdr3:rgba(160,120,40,.5);
-  --t1:#1a1710;--t2:rgba(26,23,16,.7);--t3:rgba(26,23,16,.42);
-  --shadow:rgba(0,0,0,.12);
-  --nav-bg:rgba(255,255,255,.96);
-  --nav-scrolled:rgba(255,255,255,1);
-  --search-bg:rgba(200,195,180,.75);
-  --modal-bg:rgba(26,23,16,.55);
-  --hero-overlay:linear-gradient(105deg,rgba(245,240,228,.82) 38%,rgba(245,240,228,.42) 70%,rgba(245,240,228,.08) 100%);
-  --cat-overlay:linear-gradient(to bottom,transparent 30%,rgba(26,23,16,.78) 100%);
-  --drb-overlay:linear-gradient(90deg,rgba(245,240,228,.88) 38%,rgba(245,240,228,.4) 100%);
-  --conf-showcase-bg:radial-gradient(ellipse at center,#f0ebe0 0%,#e8e0d0 100%);
-  --pc-img-bg:linear-gradient(135deg,#f0ebe0,#e8e0d0);
-  --sc-gem-bg:#f0ebe0;
 }

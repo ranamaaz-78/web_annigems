@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { BRAND } from '../../data/site';
 import { gsap, prefersReducedMotion, useGSAP } from '../../lib/gsap';
 import Logo from '../common/Logo';
-import ThemeToggle from '../common/ThemeToggle';
 
 const PERKS = [
   { icon: '✦', title: 'Track every order', text: 'Live crafting-to-delivery updates' },
@@ -81,7 +80,6 @@ export default function AuthShell({ title, subtitle, children, footer, image = '
           <Link to="/" className="ap-back">
             <span aria-hidden="true">←</span> Back to store
           </Link>
-          <ThemeToggle />
         </div>
         <div className="ap-scroll" data-lenis-prevent>
           <div className="ap-card">

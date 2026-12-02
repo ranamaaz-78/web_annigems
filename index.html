@@ -15,11 +15,11 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <!-- Apply the saved theme before first paint so light-mode users don't see a dark flash -->
+    <meta name="color-scheme" content="dark" />
+    <!-- The site is dark only; forget the light/dark choice older versions saved -->
     <script>
       try {
-        var saved = localStorage.getItem('aani-theme');
-        if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+        localStorage.removeItem('aani-theme');
       } catch (e) {}
     </script>
   </head>

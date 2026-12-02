@@ -22,7 +22,6 @@
 .ft-main{display:grid;grid-template-columns:minmax(240px,1fr) 2.4fr;gap:48px;padding:44px 52px}
 .ft-logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
 .ft-logo span{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.08em;background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-[data-theme="light"] .ft-logo span{background:none;-webkit-text-fill-color:var(--t1);color:var(--t1)}
 .ft-contact{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .ft-contact li{display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.5;color:var(--t2)}
 .ft-contact a{color:var(--t2);transition:color var(--tr)}

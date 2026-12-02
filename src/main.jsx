@@ -25,26 +25,23 @@ async function start() {
   }
 
   // Providers and pages are imported after hydration so module-level reads see live data.
-  const [{ default: App }, { AuthProvider }, { ShopProvider }, { ThemeProvider }, { UIProvider }] = await Promise.all([
+  const [{ default: App }, { AuthProvider }, { ShopProvider }, { UIProvider }] = await Promise.all([
     import('./App'),
     import('./context/AuthContext'),
     import('./context/ShopContext'),
-    import('./context/ThemeContext'),
     import('./context/UIContext'),
   ]);
 
   root.render(
     <StrictMode>
       <BrowserRouter>
-        <ThemeProvider>
-          <AuthProvider>
-            <ShopProvider>
-              <UIProvider>
-                <App />
-              </UIProvider>
-            </ShopProvider>
-          </AuthProvider>
-        </ThemeProvider>
+        <AuthProvider>
+          <ShopProvider>
+            <UIProvider>
+              <App />
+            </UIProvider>
+          </ShopProvider>
+        </AuthProvider>
       </BrowserRouter>
     </StrictMode>,
   );

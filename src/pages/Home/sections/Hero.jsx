@@ -6,8 +6,7 @@ import { introGate, introReady, reportIntroProgress } from '../../../lib/introGa
 import { splitFirstSentence } from '../../../utils/text';
 
 // VIDEO BANNER. A looping reel plays behind very large type. The chapter list under it follows the video
-// (the reel shows one stone every 4 seconds) and jumps to a stone on click. Dark theme: full-bleed;
-// light theme: the reel sits in a large rounded frame on the ivory page.
+// (the reel shows one stone every 4 seconds) and jumps to a stone on click. The film is full-bleed.
 // A video set in the admin (home.hero.video) replaces the built-in reel.
 // 1080p landscape film for wide screens, 1080x1920 portrait film for phones; AV1 where the browser plays it
 // (about half the size of H.264 at the same quality), H.264 everywhere else.

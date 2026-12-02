@@ -67,12 +67,6 @@
 .pc.oos .pc-img{filter:grayscale(.7) brightness(.7)}
 .pc.oos .pc-name{color:var(--t3)}
 
-/* light theme */
-[data-theme="light"] .pc-badge{box-shadow:0 6px 16px rgba(90,60,0,.18),0 0 0 3px var(--bg)}
-[data-theme="light"] .pc-arch{box-shadow:0 22px 44px rgba(90,60,0,.16)}
-[data-theme="light"] .pc:hover .pc-arch{box-shadow:0 32px 60px rgba(90,60,0,.22),0 0 0 1px rgba(201,168,76,.35)}
-[data-theme="light"] .pc-price{background:none;-webkit-text-fill-color:#8a651a;color:#8a651a}
-[data-theme="light"] .pc:hover .pc-name{color:#8a651a}
 
 /* touch screens: no hover, so the heart is always there and nothing waits for a hover */
 @media(hover:none){

@@ -60,8 +60,6 @@
 .pcb:hover .pcb-go{transform:none;opacity:1}
 
 .pcb.oos .pcb-img{filter:grayscale(.7) brightness(.65)}
-[data-theme="light"] .pcb-link{box-shadow:0 18px 40px rgba(90,60,0,.18)}
-[data-theme="light"] .pcb:hover .pcb-link{box-shadow:0 30px 60px rgba(90,60,0,.25),0 0 0 1px rgba(201,168,76,.45)}
 
 @media(hover:none),(max-width:768px){
   .pcb-more{display:none}
