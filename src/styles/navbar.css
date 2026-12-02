@@ -1,5 +1,5 @@
 /* NAVBAR: floating glass pill. Width is a share of the page, items sit in three zones (logo | links | tools) */
-:root{--nav-top:14px;--nav-h:64px;--nav-offset:calc(var(--nav-top) + var(--nav-h) + 14px);--nav-glass:rgba(34,29,20,.42);--nav-glass-scrolled:rgba(22,19,13,.66);--nav-edge:rgba(255,236,190,.16);--nav-hi:rgba(255,255,255,.12)}
+:root{--rates-h:36px;--nav-top:calc(var(--rates-h) + 12px);--nav-h:64px;--nav-offset:calc(var(--nav-top) + var(--nav-h) + 14px);--nav-glass:rgba(34,29,20,.42);--nav-glass-scrolled:rgba(22,19,13,.66);--nav-edge:rgba(255,236,190,.16);--nav-hi:rgba(255,255,255,.12)}
 [data-theme="light"]{--nav-glass:rgba(255,255,255,.55);--nav-glass-scrolled:rgba(255,255,255,.78);--nav-edge:rgba(160,120,40,.24);--nav-hi:rgba(255,255,255,.9)}
 .navbar{position:fixed;top:var(--nav-top);left:0;right:0;margin:0 auto;width:92%;max-width:1360px;z-index:200;border-radius:999px;
   background:var(--nav-glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
@@ -46,3 +46,46 @@
 [data-theme="light"] .theme-toggle .ico-sun{transform:rotate(90deg) scale(0);opacity:0}
 [data-theme="light"] .theme-toggle .ico-moon{transform:rotate(0deg) scale(1);opacity:1}
 
+
+/* LIVE RATES BAR: full-width strip fixed above the navbar (dark in both themes) */
+.rb{position:fixed;top:0;left:0;right:0;z-index:210;height:var(--rates-h);display:flex;align-items:center;
+  background:linear-gradient(90deg,#0b0906,#17130c 50%,#0b0906);border-bottom:1px solid rgba(201,168,76,.28);color:#efe7d6}
+.rb::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(241,220,155,.7),transparent);pointer-events:none}
+.rb-live{flex-shrink:0;display:flex;align-items:center;gap:8px;height:100%;padding:0 18px 0 max(16px,4vw);
+  background:linear-gradient(90deg,#0b0906 70%,transparent);position:relative;z-index:1;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#e8c97a;white-space:nowrap}
+.rb-live i{width:7px;height:7px;border-radius:50%;background:#4caf50;animation:rb-ping 1.8s infinite}
+.rb-live.stale i{background:#d9a21b;animation:none}
+.rb-live small{font-size:10px;font-weight:600;letter-spacing:.06em;color:rgba(239,231,214,.5);padding-left:8px;border-left:1px solid rgba(232,201,122,.25)}
+.rb-view{flex:1;min-width:0;height:100%;display:flex;align-items:center;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.rb-track{display:flex;width:max-content;animation:rb-scroll 45s linear infinite}
+.rb-view:hover .rb-track{animation-play-state:paused}
+.rb-row{display:flex;list-style:none;margin:0;padding:0}
+.rb-cell{display:flex;align-items:center;gap:7px;padding:0 22px;white-space:nowrap;position:relative;font-size:12px}
+.rb-cell::after{content:'';position:absolute;right:-2px;top:50%;width:4px;height:4px;margin-top:-2px;transform:rotate(45deg);background:#c9a84c;opacity:.6}
+.rb-chip{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:9.5px;font-weight:700;color:#1a1710}
+.rb-chip.xau{background:var(--gold-grad)}
+.rb-chip.xag{background:linear-gradient(135deg,#fff,#c9ccd1 48%,#80858d)}
+.rb-label{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(239,231,214,.6)}
+.rb-price{font-family:var(--serif);font-size:15px;font-weight:700;color:#f6efe2;font-variant-numeric:lining-nums tabular-nums;animation:rb-flash 1.4s ease}
+.rb-unit{font-size:10px;color:rgba(239,231,214,.45)}
+.rb-chg{font-size:10.5px;font-weight:700}
+.rb-chg.up{color:#5cc77a}
+.rb-chg.down{color:#ef6b63}
+.rb-chg.flat{color:rgba(239,231,214,.45)}
+.rb-wait{padding:0 20px;font-size:12px;color:rgba(239,231,214,.55)}
+@keyframes rb-scroll{to{transform:translateX(-50%)}}
+@keyframes rb-ping{0%{box-shadow:0 0 0 0 rgba(76,175,80,.6)}70%{box-shadow:0 0 0 6px rgba(76,175,80,0)}100%{box-shadow:0 0 0 0 rgba(76,175,80,0)}}
+@keyframes rb-flash{from{color:#e8c97a}}
+@media(max-width:640px){
+  .rb-live{padding:0 12px 0 14px;gap:6px;letter-spacing:.14em}
+  .rb-live span,.rb-live small{display:none}
+  .rb-cell{padding:0 14px;font-size:11px}
+  .rb-price{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rb-track{animation:none}
+  .rb-track .rb-row[aria-hidden]{display:none}
+  .rb-view{overflow-x:auto}
+  .rb-live i,.rb-price{animation:none}
+}

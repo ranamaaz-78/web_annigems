@@ -2,7 +2,6 @@ import { FEATURED_IDS, NEW_ARRIVAL_IDS, getProductsByIds } from '../../data/prod
 import CategoryGrid from './sections/CategoryGrid';
 import DesignRingBanner from './sections/DesignRingBanner';
 import Hero from './sections/Hero';
-import MetalFeed from './sections/MetalFeed';
 import Newsletter from './sections/Newsletter';
 import ProductShowcase from './sections/ProductShowcase';
 import ShopByStone from './sections/ShopByStone';
@@ -16,7 +15,6 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <MetalFeed />
       <CategoryGrid />
       <ShopByStone />
       <ProductShowcase

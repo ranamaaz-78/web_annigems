@@ -39,7 +39,7 @@
 
 /* Navbar fit on small screens (logo + icons overflowed the viewport) */
 @media(max-width:768px){
-  :root{--nav-top:10px;--nav-h:56px}
+  :root{--rates-h:32px;--nav-top:calc(var(--rates-h) + 8px);--nav-h:56px}
   .navbar{width:94%}
   .nav-inner{padding:0 8px 0 18px;gap:10px}
   .nav-right{gap:2px}
@@ -77,8 +77,6 @@
 /* Shop: 4 cards per row on laptops and desktops (3 on tablets, 2 on phones) */
 @media(min-width:1101px){
   .shop-page .prod-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-  .shop-page .pc-body{padding:14px}
-  .shop-page .pc-price-row{flex-wrap:wrap}
 }
 /* the older 1024px rule keeps the filters in one column; keep that after the new grid width */
 @media(max-width:1024px){.shop-layout{grid-template-columns:minmax(0,1fr)}}

@@ -7,9 +7,11 @@ import CartDrawer from '../overlays/CartDrawer';
 import QuickViewModal from '../overlays/QuickViewModal';
 import SearchOverlay from '../overlays/SearchOverlay';
 import Toast from '../overlays/Toast';
+import CardStyleSwitch from '../product/CardStyleSwitch';
 import Footer from './Footer';
 import MobileMenu from './MobileMenu';
 import Navbar from './Navbar';
+import RatesBar from './RatesBar';
 
 // App shell: navbar, global overlays, the routed page and the footer.
 export default function Layout() {
@@ -19,6 +21,7 @@ export default function Layout() {
     <>
       <PageTransition />
       <ScrollToTop />
+      <RatesBar />
       <Navbar />
       <MobileMenu />
       <SearchOverlay />
@@ -29,6 +32,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <CardStyleSwitch />
     </>
   );
 }

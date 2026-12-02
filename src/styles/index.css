@@ -3,7 +3,8 @@
 @import './base.css';
 @import './navbar.css';
 @import './overlays.css';
-@import './product-card.css';
+@import './product-card-a.css';
+@import './product-card-b.css';
 @import './home.css';
 @import './shop.css';
 @import './product.css';

@@ -25,6 +25,7 @@ export function mapProduct(p) {
     reviews: p.reviews_count ?? 0,
     badge: p.badge ?? null,
     image: p.image,
+    hoverImage: p.hover_image ?? null,
     gallery: p.gallery?.length ? p.gallery : p.image ? [p.image] : [],
     metal: p.metal ?? '',
     stone: p.stone ?? '',

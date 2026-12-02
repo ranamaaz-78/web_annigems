@@ -81,60 +81,9 @@
 
 .drb .btn-gold{pointer-events:none}
 
-/* LIVE METAL RATES: slim glass ribbon on the bottom edge of the hero, same width as the navbar */
-.mf{position:relative;z-index:3;width:92%;max-width:1360px;height:52px;margin:-30px auto 0;display:flex;align-items:center;padding:0 6px;border-radius:999px;isolation:isolate;
-  background:var(--nav-glass-scrolled);box-shadow:0 14px 36px rgba(0,0,0,.26),inset 0 1px 0 var(--nav-hi);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
-/* gold hairline that fades in and out around the pill */
-.mf::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
-  background:linear-gradient(90deg,rgba(201,168,76,.75),rgba(201,168,76,.12) 24%,rgba(245,228,168,.55) 50%,rgba(201,168,76,.12) 76%,rgba(201,168,76,.75));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.mf-badge{display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;flex-shrink:0;background:var(--gold-grad);color:#1a1710;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
-.mf-live{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
-.mf-live i{width:7px;height:7px;border-radius:50%;background:#14662b;animation:mf-ping 1.8s infinite}
-.mf-badge.stale .mf-live i{background:#8a4b00;animation:none}
-.mf-time{font-size:10.5px;font-weight:600;opacity:.65;white-space:nowrap;padding-left:9px;border-left:1px solid rgba(26,23,16,.3)}
-.mf-view{flex:1;min-width:0;height:100%;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 95%,transparent)}
-.mf-track{display:flex;width:max-content;animation:mf-scroll 40s linear infinite}
-.mf-view:hover .mf-track{animation-play-state:paused}
-.mf-row{display:flex;list-style:none;margin:0;padding:0}
-.mf-cell{display:flex;align-items:center;gap:9px;padding:0 22px;white-space:nowrap;position:relative}
-.mf-cell::after{content:'';position:absolute;right:-2.5px;top:50%;width:5px;height:5px;margin-top:-2.5px;transform:rotate(45deg);background:var(--gold);opacity:.45}
-.mf-chip{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:11px;font-weight:700;line-height:1;color:#1a1710;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
-.mf-chip.xau{background:var(--gold-grad)}
-.mf-chip.xag{background:linear-gradient(135deg,#fff 0%,#c9ccd1 48%,#80858d 100%)}
-.mf-info{display:flex;align-items:baseline;gap:9px}
-.mf-label{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--t2)}
-.mf-line{display:flex;align-items:baseline;gap:3px}
-.mf-price{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--t1);line-height:1;font-variant-numeric:lining-nums tabular-nums;animation:mf-flash 1.4s ease}
-.mf-unit{font-size:10px;color:var(--t3)}
-.mf-chg{margin-left:6px;font-size:10px;font-weight:700}
-.mf-chg.up{color:#43a860}
-.mf-chg.down{color:#e0605a}
-.mf-chg.flat{color:var(--t3)}
-.mf-wait{padding:0 22px;font-size:12px;color:var(--t3)}
-.mf + .section{padding-top:64px}
-@keyframes mf-scroll{to{transform:translateX(-50%)}}
-@keyframes mf-ping{0%{box-shadow:0 0 0 0 rgba(20,102,43,.55)}70%{box-shadow:0 0 0 7px rgba(20,102,43,0)}100%{box-shadow:0 0 0 0 rgba(20,102,43,0)}}
-@keyframes mf-flash{from{color:var(--gold)}}
-@media(max-width:640px){
-  .mf{width:94%;height:46px;margin-top:-26px;padding:0 4px}
-  .mf-badge{height:36px;padding:0 12px}
-  .mf-live{letter-spacing:.12em;font-size:9.5px}
-  .mf-time{display:none}
-  .mf-cell{padding:0 16px}
-  .mf-price{font-size:16px}
-}
-@media(prefers-reduced-motion:reduce){
-  .mf-track{animation:none}
-  .mf-track .mf-row[aria-hidden]{display:none}
-  .mf-view{overflow-x:auto}
-  .mf-live i,.mf-price{animation:none}
-}
-
-/* Leave room so the whole rates ribbon is visible on first load */
-.hero{min-height:calc(100vh - 40px)}
+/* Hero fills the first screen */
+.hero{min-height:100vh}
 .hero-scroll{bottom:48px}
-@media(max-width:640px){.hero{min-height:calc(100vh - 36px)}}
 @media(max-height:960px){.hero-scroll{display:none}}
 @media(max-width:480px){.hero-ey{font-size:9.5px;letter-spacing:.12em;padding:7px 12px}}
 
