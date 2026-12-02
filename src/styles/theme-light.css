@@ -14,12 +14,6 @@
 [data-theme="light"] .cat-card:hover{box-shadow:0 12px 48px rgba(0,0,0,.18)}
 [data-theme="light"] .search-box{background:rgba(255,255,255,.95);border-color:var(--bdr2)}
 [data-theme="light"] .search-results{background:rgba(255,255,255,.97)}
-[data-theme="light"] .hero-h1{color:var(--t1)}
-[data-theme="light"] .hero-h1 em{background:var(--gold-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-[data-theme="light"] .hero-p{color:rgba(26,23,16,.75)}
-[data-theme="light"] .hero-ey{color:var(--gold)}
-[data-theme="light"] .hero-scroll{color:rgba(26,23,16,.45)}
-[data-theme="light"] .hero-scroll-bar{background:linear-gradient(to bottom,var(--gold-dk),transparent)}
 [data-theme="light"] .price-slider{background:var(--bg3)}
 [data-theme="light"] .t-card{background:var(--bg2)}
 [data-theme="light"] .test-section{background:var(--bg1)}

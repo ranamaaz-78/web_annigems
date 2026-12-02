@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- Hero reel generator. Copy into public/, open /hero-reel.html, call window.still(t) per frame (30 fps x 16 s),
+     then join the JPEGs with ffmpeg (see the commit notes). Not served by the site. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1600" height="900"></canvas>
+<script>
+const W = 1600, H = 900, SHOT = 4, N = 4, LEN = SHOT * N, XF = 1.1; // seconds
+const STONES = [
+  { src: '/images/cut/ring1_ruby.webp', c: [211, 32, 44] },
+  { src: '/images/cut/ring2_sapphire.webp', c: [35, 88, 214] },
+  { src: '/images/cut/ring1_emerald.webp', c: [15, 176, 122] },
+  { src: '/images/cut/ring1_diamond.webp', c: [169, 210, 245] },
+];
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = 1100; off.height = 1100; const octx = off.getContext('2d');
+const hl = document.createElement('canvas'); hl.width = 1100; hl.height = 1100; const hctx = hl.getContext('2d');
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+const bokeh = Array.from({ length: 26 }, () => ({ x: rnd(), y: rnd(), r: 30 + rnd() * 110, v: 0.004 + rnd() * 0.012, a: 0.05 + rnd() * 0.12, p: rnd() * 6.28 }));
+const dust = Array.from({ length: 120 }, () => ({ x: rnd(), y: rnd(), r: 0.6 + rnd() * 1.8, v: 0.006 + rnd() * 0.02, p: rnd() * 6.28, f: 0.5 + rnd() * 2 }));
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const mod = (a, b) => ((a % b) + b) % b;
+
+function drawShot(k, local, alpha) {
+  const s = STONES[k], img = s.img, [r, g, b] = s.c;
+  ctx.globalAlpha = alpha;
+  // stone-coloured glow behind the ring, breathing
+  const gx = W * 0.64 + Math.sin(local * 0.6 + k) * 30, gy = H * 0.5;
+  const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, 560);
+  glow.addColorStop(0, `rgba(${r},${g},${b},.32)`); glow.addColorStop(.5, `rgba(${r},${g},${b},.08)`); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  // bokeh in the stone's colour
+  for (const o of bokeh) {
+    const x = (o.x + local * o.v * 0.6) % 1 * W, y = o.y * H + Math.sin(local * .5 + o.p) * 20;
+    const bg = ctx.createRadialGradient(x, y, 0, x, y, o.r);
+    bg.addColorStop(0, `rgba(${Math.min(255, r + 60)},${Math.min(255, g + 60)},${Math.min(255, b + 60)},${o.a})`); bg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(x, y, o.r, 0, 6.283); ctx.fill();
+  }
+  // ring: slow push-in, drift and tilt
+  const p = local / SHOT, size = 1100;
+  octx.clearRect(0, 0, size, size);
+  octx.drawImage(img, 0, 0, size, size);
+  // highlight: a narrow band of light, kept only where the ring is, added with 'screen' so colours stay true
+  const sweep = mod(local * 0.5 + k * 0.3, 1.8) - 0.4;
+  hctx.globalCompositeOperation = 'source-over';
+  hctx.clearRect(0, 0, size, size);
+  const lg = hctx.createLinearGradient(size * (sweep - .07), size * .5, size * (sweep + .07), size * .42);
+  lg.addColorStop(0, 'rgba(255,236,190,0)'); lg.addColorStop(.5, 'rgba(255,246,222,.6)'); lg.addColorStop(1, 'rgba(255,236,190,0)');
+  hctx.fillStyle = lg; hctx.fillRect(0, 0, size, size);
+  hctx.globalCompositeOperation = 'destination-in';
+  hctx.drawImage(off, 0, 0);
+  const scale = 1.0 + ease(p) * 0.12, rot = (-2 + p * 4) * Math.PI / 180;
+  const cx = W * 0.64 + (p - .5) * 40, cy = H * 0.5 + Math.sin(local * 0.8) * 8;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+  const d = H * 1.08 * scale;
+  ctx.drawImage(off, -d / 2, -d / 2, d, d);
+  ctx.globalCompositeOperation = 'screen';
+  ctx.drawImage(hl, -d / 2, -d / 2, d, d);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+  // glints: four-point stars that pop on the stone
+  for (let i = 0; i < 3; i++) {
+    const tt = mod(local * 0.9 + i * 0.37, 1);
+    const pop = Math.max(0, Math.sin(tt * Math.PI)) ** 6;
+    if (pop < .02) continue;
+    const sx = cx + Math.cos(i * 2.1 + k) * d * 0.09, sy = cy - d * 0.12 + Math.sin(i * 1.7 + k) * d * 0.07;
+    ctx.globalAlpha = alpha * pop; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.ellipse(sx, sy, 26 * pop + 2, 1.4, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sx, sy, 1.4, 26 * pop + 2, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function frame(t) {
+  ctx.globalCompositeOperation = 'source-over';
+  const bg = ctx.createRadialGradient(W * .64, H * .5, 0, W * .64, H * .5, W * .8);
+  bg.addColorStop(0, '#120e08'); bg.addColorStop(1, '#030202');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const tt = mod(t, LEN), cur = Math.floor(tt / SHOT), local = tt - cur * SHOT;
+  const prev = (cur + N - 1) % N;
+  if (local < XF) {
+    const q = local / XF;
+    if (q < .55) drawShot(prev, local + SHOT, 1 - ease(q / .55));
+    if (q > .35) drawShot(cur, local, ease((q - .35) / .65));
+    const bloom = Math.sin(q * Math.PI) ** 2; // gold light swells and hides the swap
+    const bl = ctx.createRadialGradient(W * .64, H * .5, 0, W * .64, H * .5, W * .55);
+    bl.addColorStop(0, `rgba(255,226,160,${.55 * bloom})`); bl.addColorStop(.4, `rgba(201,150,60,${.22 * bloom})`); bl.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+  } else drawShot(cur, local, 1);
+  // gold dust over everything
+  for (const m of dust) {
+    const x = (m.x * W + Math.sin(t * .4 * m.f + m.p) * 20) % W, y = mod(m.y - t * m.v * .05, 1) * H;
+    const tw = .5 + .5 * Math.sin(t * 3 * m.f + m.p);
+    ctx.globalAlpha = .15 + tw * .45; ctx.fillStyle = '#f2d58f'; ctx.beginPath(); ctx.arc(x, y, m.r * (0.7 + tw * .5), 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // film vignette
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.65)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+
+async function load() {
+  await Promise.all(STONES.map(s => new Promise((res, rej) => { s.img = new Image(); s.img.onload = res; s.img.onerror = rej; s.img.src = s.src; })));
+}
+
+// Renders frame-by-frame on a fixed clock (not wall time) so dropped frames in a slow browser do not speed the reel up.
+window.render = async (fps = 30) => {
+  await load();
+  const stream = cv.captureStream(0);
+  const track = stream.getVideoTracks()[0];
+  const type = 'video/mp4;codecs=avc1.640028';
+  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 7_000_000 });
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.start();
+  const total = LEN * fps;
+  const t0 = performance.now(); let maxLag = 0, drawMax = 0;
+  for (let i = 0; i < total; i++) {
+    const due = t0 + i * 1000 / fps;            // frame i belongs at this moment of the recording
+    const wait = due - performance.now();
+    if (wait > 0) await new Promise(r => setTimeout(r, wait)); else maxLag = Math.max(maxLag, -wait);
+    const a = performance.now(); frame(i / fps); drawMax = Math.max(drawMax, performance.now() - a);
+    track.requestFrame();
+  }
+  await new Promise(r => setTimeout(r, 300));
+  await new Promise(r => { rec.onstop = r; rec.stop(); });
+  const blob = new Blob(chunks, { type });
+  frame(1.6); // poster frame
+  const poster = cv.toDataURL('image/webp', 0.82);
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
+  return { size: blob.size, b64, poster: poster.split(',')[1], maxLag: Math.round(maxLag), drawMax: Math.round(drawMax) };
+};
+window.preview = async (t) => { await load(); frame(t); return cv.toDataURL('image/png').split(',')[1]; };
+window.still = async (t) => { await load(); frame(t); return cv.toDataURL('image/jpeg', 0.95).split(',')[1]; };
+</script></body></html>

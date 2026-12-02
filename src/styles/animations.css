@@ -11,7 +11,6 @@ html.lenis,html.lenis body{height:auto}
 .navbar.nav-hidden{transform:translateY(calc(-100% - var(--nav-top) - 10px))}
 .navbar:hover,.navbar:focus-within{transform:none}
 [data-magnetic]{transition:box-shadow var(--tr),background var(--tr),color var(--tr),border-color var(--tr),opacity var(--tr)}
-.hero-ctas>*{transition:box-shadow var(--tr),background var(--tr),color var(--tr),border-color var(--tr)}
 
 /* While the page is moving, content under a stationary pointer must not start hover animations
    (cards lifting, panels growing...). One inherited property on <main>; real mice only. */
