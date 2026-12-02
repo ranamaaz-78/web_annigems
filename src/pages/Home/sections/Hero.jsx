@@ -2,13 +2,25 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND, HOME } from '../../../data/site';
 import { gsap, prefersReducedMotion, ScrollTrigger, SplitText, useGSAP } from '../../../lib/gsap';
+import { introGate, introReady, reportIntroProgress } from '../../../lib/introGate';
 import { splitFirstSentence } from '../../../utils/text';
 
 // VIDEO BANNER. A looping reel plays behind very large type. The chapter list under it follows the video
 // (the reel shows one stone every 4 seconds) and jumps to a stone on click. Dark theme: full-bleed;
 // light theme: the reel sits in a large rounded frame on the ivory page.
 // A video set in the admin (home.hero.video) replaces the built-in reel.
-const REEL = { desktop: '/videos/hero-reel.mp4', phone: '/videos/hero-reel-960.mp4', poster: '/videos/hero-reel-poster.webp' };
+// 1080p landscape film for wide screens, 1080x1920 portrait film for phones; AV1 where the browser plays it
+// (about half the size of H.264 at the same quality), H.264 everywhere else.
+const REEL = {
+  landscape: { av1: '/videos/reel-1080.av1.mp4', h264: '/videos/reel-1080.mp4', poster: '/videos/reel-1080.webp' },
+  portrait: { av1: '/videos/reel-portrait.av1.mp4', h264: '/videos/reel-portrait.mp4', poster: '/videos/reel-portrait.webp' },
+};
+const pickReel = () => {
+  const portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
+  const set = portrait ? REEL.portrait : REEL.landscape;
+  const av1 = document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.08"') !== '';
+  return { src: av1 ? set.av1 : set.h264, poster: set.poster, portrait };
+};
 const CHAPTERS = ['Ruby', 'Sapphire', 'Emerald', 'Diamond'];
 const CHAPTER_S = 4; // seconds per stone in the built-in reel
 
@@ -20,7 +32,26 @@ export default function Hero() {
   const custom = hero.video || null; // admin video: no chapters (we do not know its timing)
   const [playing, setPlaying] = useState(!reduced);
   const [chapter, setChapter] = useState(0);
-  const [src] = useState(() => custom || (window.matchMedia('(max-width: 768px)').matches ? REEL.phone : REEL.desktop));
+  const [reel] = useState(() => (custom ? { src: custom, poster: hero.videoPoster, portrait: false } : pickReel()));
+
+  // Loader: report buffering to the first-load curtain and release it once the film can play.
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return undefined;
+    const update = () => {
+      const need = Math.min(v.duration || 4, 4); // the first stone is enough to start
+      if (v.buffered.length) reportIntroProgress(v.buffered.end(0) / need);
+      if (v.readyState >= 3) introReady();
+    };
+    const events = ['progress', 'loadeddata', 'canplay', 'canplaythrough'];
+    events.forEach((e) => v.addEventListener(e, update));
+    v.addEventListener('error', introReady);
+    update();
+    return () => {
+      events.forEach((e) => v.removeEventListener(e, update));
+      v.removeEventListener('error', introReady);
+    };
+  }, []);
 
   // Play only while the banner is on screen (saves battery and keeps scrolling smooth).
   useEffect(() => {
@@ -69,7 +100,9 @@ export default function Hero() {
     () => {
       if (reduced) return undefined;
       const split = SplitText.create('.hv-title', { type: 'lines', mask: 'lines' });
-      const tl = gsap.timeline({ delay: 0.85, defaults: { ease: 'expo.out' } });
+      // Starts when the loader lifts (immediately when coming back to the home page later).
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
+      introGate.ready.then(() => tl.delay(0.35).play());
       tl.from('.hv-video', { scale: 1.18, duration: 2.2 }, 0)
         .from(split.lines, { yPercent: 115, duration: 1.25, stagger: 0.12 }, 0.25)
         .from('.hv-ey, .hv-copy > *, .hv-chapters, .hv-play', { opacity: 0, y: 16, duration: 0.9, stagger: 0.07 }, 0.7);
@@ -95,9 +128,9 @@ export default function Hero() {
       <div className="hv-frame">
         <video
           ref={video}
-          className="hv-video"
-          src={src}
-          poster={hero.videoPoster || REEL.poster}
+          className={`hv-video${reel.portrait ? ' is-portrait' : ''}`}
+          src={reel.src}
+          poster={reel.poster}
           autoPlay={!reduced}
           muted
           loop

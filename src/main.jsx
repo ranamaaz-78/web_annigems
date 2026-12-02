@@ -50,9 +50,17 @@ async function start() {
   );
 }
 
+// Same look as the first-load curtain (PageTransition), so loading reads as one continuous loader:
+// this part fills the line to about a third while the store data loads, the curtain carries on from there.
 root.render(
-  <div className="boot-state">
-    <span className="boot-mark">✦</span>
+  <div className="page-transition boot-curtain" role="status" aria-label="Loading">
+    <div className="pt-box">
+      <span className="pt-mark pt-logo">✦</span>
+      <span className="pt-name">Aani Gemas</span>
+      <span className="pt-bar">
+        <i />
+      </span>
+    </div>
   </div>,
 );
 start();

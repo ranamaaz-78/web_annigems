@@ -52,6 +52,7 @@
   [data-theme="light"] .hv{padding:calc(var(--nav-offset) + 2px) 8px 8px}
   [data-theme="light"] .hv-frame{border-radius:22px}
   .hv-video{object-position:66% 40%}
+  .hv-video.is-portrait{object-position:50% 38%;top:-9%;height:109%} /* lift the ring clear of the headline */
   .hv-shade{background:linear-gradient(0deg,rgba(5,4,3,.92) 0%,rgba(5,4,3,.55) 42%,rgba(5,4,3,0) 70%),linear-gradient(180deg,rgba(5,4,3,.5) 0%,rgba(5,4,3,0) 22%)}
   .hv-content{bottom:118px}
   .hv-ey{font-size:9px;letter-spacing:.2em;margin-bottom:14px}
