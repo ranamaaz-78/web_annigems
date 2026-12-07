@@ -8,9 +8,36 @@
 .sb-cats{display:flex;flex-direction:column;gap:4px}
 .sb-cat{text-align:left;padding:8px 12px;border-radius:var(--r);font-size:13px;color:var(--t2);transition:var(--trp)}
 .sb-cat:hover,.sb-cat.active{background:rgba(201,168,76,.1);color:var(--gold)}
-.price-slider{-webkit-appearance:none;width:100%;height:3px;background:var(--bg3);border-radius:2px;outline:none;cursor:pointer;margin-bottom:8px}
-.price-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold-grad);border:2px solid var(--bg);cursor:pointer}
-.price-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--t3)}
+/* price range: histogram, two-handle slider, typed fields */
+.pr{--thumb:18px}
+.pr-chart{display:flex;align-items:flex-end;gap:2px;height:38px;padding:0 calc(var(--thumb) / 2)}
+.pr-chart span{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:rgba(245,240,232,.1);transition:background-color .25s ease}
+.pr-chart span.on{background:linear-gradient(180deg,rgba(232,201,122,.75),rgba(201,168,76,.35))}
+.pr-slider{position:relative;height:var(--thumb);margin:2px 0 16px}
+.pr-track{position:absolute;left:calc(var(--thumb) / 2);right:calc(var(--thumb) / 2);top:50%;height:3px;margin-top:-1.5px;border-radius:3px;
+  background:linear-gradient(90deg,var(--bg3) var(--a),var(--gold) var(--a),var(--gold-lt) var(--b),var(--bg3) var(--b))}
+.pr-slider input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none;outline:none}
+.pr-slider input::-webkit-slider-runnable-track{height:var(--thumb);background:none}
+.pr-slider input::-moz-range-track{height:var(--thumb);background:none}
+.pr-slider input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:var(--thumb);height:var(--thumb);border-radius:50%;cursor:grab;
+  background:var(--gold-grad);border:3px solid var(--bg);box-shadow:0 0 0 1px rgba(232,201,122,.55),0 4px 12px rgba(0,0,0,.45);transition:box-shadow .2s ease,transform .2s ease}
+.pr-slider input::-moz-range-thumb{pointer-events:auto;width:var(--thumb);height:var(--thumb);box-sizing:border-box;border-radius:50%;cursor:grab;
+  background:var(--gold-grad);border:3px solid var(--bg);box-shadow:0 0 0 1px rgba(232,201,122,.55),0 4px 12px rgba(0,0,0,.45)}
+.pr-slider input:active::-webkit-slider-thumb{cursor:grabbing;transform:scale(1.12)}
+.pr-slider input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 1px var(--gold-lt),0 0 0 5px rgba(201,168,76,.28)}
+.pr-slider input:focus-visible::-moz-range-thumb{box-shadow:0 0 0 1px var(--gold-lt),0 0 0 5px rgba(201,168,76,.28)}
+.pr-fields{display:flex;align-items:flex-end;gap:8px}
+.pr-field{flex:1;min-width:0}
+.pr-field-label{display:block;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+.pr-input{display:flex;align-items:center;gap:4px;height:38px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r);background:var(--bg2);transition:border-color .2s ease}
+.pr-input:focus-within{border-color:var(--gold)}
+.pr-input i{font-style:normal;font-size:12px;color:var(--t3)}
+.pr-input input{width:100%;min-width:0;border:0;outline:none;background:none;color:var(--t1);font-size:13px;font-variant-numeric:tabular-nums}
+.pr-dash{flex:0 0 8px;height:1px;margin-bottom:19px;background:var(--bdr3)}
+.pr-note{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:11.5px;color:var(--t3)}
+.pr-note button{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid transparent;transition:border-color .2s ease}
+.pr-note button:hover{border-color:var(--gold)}
+@media(max-width:1024px){.pr{--thumb:24px}.pr-input{height:44px}.pr-input input{font-size:16px} /* 16px: iOS does not zoom into the field */}
 .chk-filters{display:flex;flex-direction:column;gap:8px}
 .chk-label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);cursor:pointer}
 .chk-label input{accent-color:var(--gold)}

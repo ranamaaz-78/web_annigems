@@ -11,7 +11,7 @@ import { useUI } from '../../hooks/useUI';
 import { useWishlistToggle } from '../../hooks/useWishlistToggle';
 import { productCartItem } from '../../utils/cart';
 import { formatPrice } from '../../utils/format';
-import { SizeGuide } from '../Configurator/Options';
+import SizeChart from '../../components/common/SizeChart';
 import Accordion from './Accordion';
 
 // CMS trust points start with a symbol ("🔒 Secure Checkout"); the row draws its own icons.
@@ -176,7 +176,7 @@ export default function ProductInfo({ product }) {
 
       {isRing && (
         <BottomSheet open={guide} onClose={() => setGuide(false)} title="Find your size">
-          <SizeGuide />
+          <SizeChart />
           <p className="pd-guide-note">Between two sizes? Choose the larger one. We resize free within 60 days.</p>
         </BottomSheet>
       )}

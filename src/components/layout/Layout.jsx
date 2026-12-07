@@ -7,7 +7,6 @@ import CartDrawer from '../overlays/CartDrawer';
 import QuickViewModal from '../overlays/QuickViewModal';
 import SearchOverlay from '../overlays/SearchOverlay';
 import Toast from '../overlays/Toast';
-import CardStyleSwitch from '../product/CardStyleSwitch';
 import Footer from './Footer';
 import MobileMenu from './MobileMenu';
 import Navbar from './Navbar';
@@ -32,7 +31,6 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <CardStyleSwitch />
     </>
   );
 }

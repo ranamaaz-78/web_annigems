@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../api/client';
 import { getLenis } from '../../lib/lenis';
 import { useSearchParams } from 'react-router-dom';
 import Breadcrumb from '../../components/common/Breadcrumb';
 import ProductGrid from '../../components/product/ProductGrid';
-import { CATEGORIES, MAX_PRICE, SORT_OPTIONS, STONE_FILTERS } from '../../data/catalog';
+import { CATEGORIES, SORT_OPTIONS, STONE_FILTERS } from '../../data/catalog';
 import { PRODUCTS, mergeProducts } from '../../data/products';
 import { capitalize } from '../../utils/format';
-import { filterProducts } from './filterProducts';
+import { filterProducts, priceBounds } from './filterProducts';
 import ShopSidebar from './ShopSidebar';
 
 const VALID_CATEGORIES = ['all', 'jewellery', ...CATEGORIES.map((c) => c.id)];
@@ -22,8 +22,33 @@ export default function ShopPage() {
 
   const category = VALID_CATEGORIES.includes(params.get('cat')) ? params.get('cat') : 'all';
   const sort = VALID_SORTS.includes(params.get('sort')) ? params.get('sort') : 'featured';
-  const maxParam = Number(params.get('max'));
-  const maxPrice = maxParam > 0 && maxParam < MAX_PRICE ? maxParam : MAX_PRICE;
+  // Price range (?min=&max=, whole currency units) inside the catalogue's own price span.
+  const bounds = useMemo(() => priceBounds(PRODUCTS.map((p) => p.price)), []);
+  const [floor, ceil] = bounds;
+  const readPrice = (key, fallback) => {
+    const n = Math.round(Number(params.get(key)));
+    return params.has(key) && Number.isFinite(n) ? Math.min(Math.max(n, floor), ceil) : fallback;
+  };
+  const maxPrice = readPrice('max', ceil);
+  const minPrice = Math.min(readPrice('min', floor), maxPrice);
+  const priceActive = minPrice > floor || maxPrice < ceil;
+  const priceValue = useMemo(() => [minPrice, maxPrice], [minPrice, maxPrice]);
+
+  const setPriceRange = useCallback(
+    ([a, b]) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (a > floor) next.set('min', String(a));
+          else next.delete('min');
+          if (b < ceil) next.set('max', String(b));
+          else next.delete('max');
+          return next;
+        },
+        { replace: true }, // adjusting a range should not fill the history
+      ),
+    [setParams, floor, ceil],
+  );
 
   const updateParam = (key, value, defaultValue) => {
     setParams(
@@ -33,7 +58,6 @@ export default function ShopPage() {
         else next.set(key, String(value));
         return next;
       },
-      { replace: key === 'max' }, // dragging the slider shouldn't flood history
     );
   };
 
@@ -55,7 +79,7 @@ export default function ShopPage() {
     };
   }, [filtersOpen]);
 
-  const activeFilters = (category !== 'all' ? 1 : 0) + (maxPrice < MAX_PRICE ? 1 : 0) + stones.length;
+  const activeFilters = (category !== 'all' ? 1 : 0) + (priceActive ? 1 : 0) + stones.length;
 
   const toggleStone = (stone) =>
     setStones((prev) => (prev.includes(stone) ? prev.filter((s) => s !== stone) : [...prev, stone]));
@@ -68,17 +92,23 @@ export default function ShopPage() {
   // Filtered on the server (GET /products). The catalogue loaded at start-up is filtered locally
   // until the response arrives, so the grid never flashes empty.
   const localProducts = useMemo(
-    () => filterProducts(PRODUCTS, { category, maxPrice, stones, sort }),
-    [category, maxPrice, stones, sort],
+    () => filterProducts(PRODUCTS, { category, minPrice, maxPrice, stones, sort }),
+    [category, minPrice, maxPrice, stones, sort],
   );
-  const filterKey = JSON.stringify({ category, maxPrice, stones, sort });
+  // Prices of the pieces that match every other filter: the price chart and its count use these.
+  const rangePrices = useMemo(
+    () => filterProducts(PRODUCTS, { category, minPrice: 0, maxPrice: Infinity, stones, sort: 'featured' }).map((p) => p.price),
+    [category, stones],
+  );
+  const filterKey = JSON.stringify({ category, minPrice, maxPrice, stones, sort });
   const [remote, setRemote] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
     const q = new URLSearchParams({ sort, per_page: '50' });
     if (category !== 'all') q.set('category', category);
-    if (maxPrice < MAX_PRICE) q.set('max_price', String(Math.round(maxPrice * 100)));
+    if (minPrice > floor) q.set('min_price', String(Math.round(minPrice * 100)));
+    if (maxPrice < ceil) q.set('max_price', String(Math.round(maxPrice * 100)));
     stones.forEach((s) => q.append('stone[]', s));
     const t = setTimeout(() => {
       api(`products?${q}`, { signal: controller.signal })
@@ -89,7 +119,7 @@ export default function ShopPage() {
       clearTimeout(t);
       controller.abort();
     };
-  }, [filterKey, category, maxPrice, stones, sort]);
+  }, [filterKey, category, minPrice, maxPrice, floor, ceil, stones, sort]);
 
   const fresh = remote?.key === filterKey ? remote : null;
   const products = fresh ? fresh.products : localProducts;
@@ -104,10 +134,12 @@ export default function ShopPage() {
       <div className="shop-layout">
         <ShopSidebar
           category={category}
-          maxPrice={maxPrice}
+          priceBounds={bounds}
+          priceValue={priceValue}
+          rangePrices={rangePrices}
           stones={stones}
           onCategory={(id) => updateParam('cat', id, 'all')}
-          onMaxPrice={(v) => updateParam('max', v, MAX_PRICE)}
+          onPriceRange={setPriceRange}
           onToggleStone={toggleStone}
           onReset={resetFilters}
           open={filtersOpen}

@@ -76,6 +76,7 @@ export function mapRing(r) {
     setting: r.setting ?? '',
     karat: r.karat,
     metal: r.metal,
+    metalColor: r.metal_color || 'yellow',
     goldWeightG: r.gold_weight_g,
     goldValue: major(r.gold_value),
     craftFee: major(r.craft_fee),

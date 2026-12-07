@@ -1,83 +1,104 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, errorText } from '../../api/client';
 import { major } from '../../api/mappers';
-import { CONFIG_RINGS, CONFIG_SIZES, stonesForRing, CONFIG_STONES } from '../../data/configurator';
 import { GOLD_RATE } from '../../data/site';
+import { gsap, prefersReducedMotion, useGSAP } from '../../lib/gsap';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { usePricing } from '../../hooks/usePricing';
 import { useShop } from '../../hooks/useShop';
 import { useUI } from '../../hooks/useUI';
 import { formatPrice } from '../../utils/format';
-import { configuratorTotal } from '../../utils/pricing';
-import MobileStudio from './MobileStudio';
-import { PriceBreakdown, RingOptions, SizeGuide, SizeOptions, StoneOptions } from './Options';
-import Section from './Section';
-import Stage from './Stage';
+import CustomizeStep from './CustomizeStep';
+import MountingStep from './MountingStep';
+import { comboImage, gemstones, mountings, offersStone } from './studioData';
 
-const TRUST = ['GIA certified stones', 'Ethically sourced', 'Free resize within 60 days', 'Handcrafted to order'];
+// The design is also kept for the browser session: the browser's back button returns to an older URL
+// (step 1, before the stone was picked), and Continue must bring the stone and size back.
+const DRAFT_KEY = 'aani-ring-design';
+const readDraft = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT_KEY)) || {};
+  } catch {
+    return {};
+  }
+};
+const saveDraft = (next) => {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...readDraft(), ...next }));
+  } catch {
+    // storage unavailable: the URL still holds the design
+  }
+};
 
-// Design Your Ring: one screen. The photo updates live, the three choices fold away as they are made,
-// and the price + add-to-bag bar is always in view. Choices live in the URL so a design can be shared.
+const STEPS = [
+  { id: 'mounting', label: 'Mounting', hint: 'Choose the setting' },
+  { id: 'customize', label: 'Gemstone & size', hint: 'Make it yours' },
+];
+
+// Design Your Ring in two steps: 1) pick a mounting, 2) pick the gemstone and size with a live preview and
+// price. Everything lives in the URL (?step=&ring=&stone=&size=), so the back button, a refresh or a shared
+// link all keep the design. Choosing a different mounting clears the stone and size so step 2 starts fresh.
 export default function ConfiguratorPage() {
   const { addToCart } = useShop();
   const { showToast, openCart } = useUI();
   const { isB2B, configPrice, ringPercent } = usePricing();
   const [params, setParams] = useSearchParams();
-
-  const ring = CONFIG_RINGS.find((r) => r.slug === params.get('ring')) ?? null;
-  const stones = ring ? stonesForRing(ring) : CONFIG_STONES;
-  const stone = (ring && stones.find((s) => s.slug === params.get('stone'))) || null;
-  const sizes = ring?.sizes?.length ? ring.sizes : CONFIG_SIZES;
-  const sizeParam = params.get('size');
-  const size = sizeParam && sizes.map(String).includes(sizeParam) ? sizeParam : null;
-
-  const firstOpen = !ring ? 'ring' : !stone ? 'stone' : !size ? 'size' : null;
-  const [open, setOpen] = useState(firstOpen);
-  const [guide, setGuide] = useState(false);
-  const [breakdown, setBreakdown] = useState(false);
-  const [added, setAdded] = useState(false);
+  const navigate = useNavigate();
   const phone = useMediaQuery('(max-width: 960px)');
+  const root = useRef(null);
 
-  const update = (next) => {
+  const list = useMemo(() => mountings(), []);
+  const stones = useMemo(() => gemstones(), []);
+
+  const ring = list.find((r) => r.slug === params.get('ring')) ?? null;
+  const wantedStone = stones.find((s) => s.slug === params.get('stone')) ?? null;
+  const stone = offersStone(ring, wantedStone) ? wantedStone : null; // remembered even if this mounting lacks it
+  const sizeParam = params.get('size');
+  const size = ring && sizeParam && ring.sizes.includes(sizeParam) ? sizeParam : null;
+  const step = params.get('step') === 'customize' && ring ? 'customize' : 'mounting';
+
+  const [added, setAdded] = useState(false);
+
+  // Choices replace the history entry (and keep the scroll); moving between steps adds one, so the
+  // browser's back button returns to step 1.
+  const update = (next, { push = false } = {}) => {
     setAdded(false);
+    const { step: _step, ...choices } = next; // eslint-disable-line no-unused-vars
+    saveDraft(choices);
     setParams(
       (prev) => {
         const p = new URLSearchParams(prev);
         Object.entries(next).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)));
         return p;
       },
-      { replace: true, state: { keepScroll: true } },
+      push ? {} : { replace: true, state: { keepScroll: true } },
     );
   };
 
-  const chooseRing = (r) => {
-    const keepStone = stone && stonesForRing(r).some((s) => s.id === stone.id);
-    const keepSize = size && r.sizes.map(String).includes(size);
-    update({ ring: r.slug, stone: keepStone ? stone.slug : null, size: keepSize ? size : null });
-    setOpen(!keepStone ? 'stone' : !keepSize ? 'size' : null);
+  // A different mounting starts the stone and size afresh; picking the same one again keeps them.
+  const selectMounting = (m) => {
+    const current = ring?.slug || readDraft().ring;
+    update(m.slug === current ? { ring: m.slug } : { ring: m.slug, stone: null, size: null });
   };
-  const chooseStone = (s) => {
-    update({ stone: s.slug });
-    setOpen(size ? null : 'size');
+  const remembered = readDraft();
+  const goCustomize = () => {
+    if (!ring) return;
+    update({ step: 'customize', stone: params.get('stone') || remembered.stone, size: params.get('size') || remembered.size }, { push: true });
   };
-  const chooseSize = (v) => {
-    update({ size: String(v) });
-    setOpen(null);
-  };
+  const goMounting = () => update({ step: null }, { push: true });
 
-  // Live price (today's gold rate) as soon as ring + stone are known. Size never changes the price,
-  // so the first offered size is sent until the customer picks one.
+  // ── live price (today's gold rate). Size never changes it; the first size is sent until one is picked.
   const [live, setLive] = useState(null);
   const [error, setError] = useState('');
   const priceSize = size ?? ring?.sizes?.[0];
   useEffect(() => {
     if (!ring || !stone || !priceSize) return undefined;
     let cancelled = false;
-    setError('');
     api('configurator/price', { method: 'POST', body: { ring_id: ring.id, stone_id: stone.id, size: String(priceSize) } })
       .then(({ data: d }) => {
         if (cancelled) return;
+        setError('');
         setLive({
           key: `${ring.id}-${stone.id}`,
           gold: major(d.gold_value),
@@ -100,20 +121,21 @@ export default function ConfiguratorPage() {
     if (!ring) return null;
     const gold = fresh?.gold ?? ring.goldValue;
     const craft = fresh?.craft ?? ring.craftFee;
-    const gem = stone ? fresh?.stone ?? stone.gemPrice : 0;
-    const retail = fresh?.retailTotal ?? (stone ? configuratorTotal(ring, stone) : gold + craft);
+    const gem = stone ? (fresh?.stone ?? stone.gemPrice) : 0;
+    const retail = fresh?.retailTotal ?? gold + craft + gem;
     return { gold, craft, gem, retail, total: fresh?.total ?? configPrice(retail) };
   }, [ring, stone, fresh, configPrice]);
   const perOz = fresh?.perOz ?? GOLD_RATE.perOz;
+  const shownError = stone ? error : '';
 
-  const ready = Boolean(ring && stone && size && !error);
-  const cta = !ring ? 'Choose a setting' : !stone ? 'Choose a gemstone' : !size ? 'Select your ring size' : added ? '✓ Added · View bag' : 'Add to Bag';
+  const ready = Boolean(ring && stone && size && !shownError);
+  const cta = !stone ? 'Choose a gemstone' : !size ? 'Select your ring size' : added ? '✓ Added · View bag' : `Add to Bag · ${formatPrice(price.total)}`;
 
+  const scrollTo = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   const onCta = () => {
     if (added) return openCart();
-    if (!ring) return setOpen('ring');
-    if (!stone) return setOpen('stone');
-    if (!size) return setOpen('size');
+    if (!stone) return scrollTo('#cz-gem');
+    if (!size) return scrollTo('#cz-size');
     const key = `conf-${ring.id}-${stone.id}-${size}`;
     addToCart({
       key,
@@ -124,112 +146,136 @@ export default function ConfiguratorPage() {
       name: `${ring.name} x ${stone.name}`,
       subtitle: `Custom ${ring.setting} + ${stone.name}`,
       price: price.total,
-      image: stone.images[ring.id] ?? ring.image,
+      image: comboImage(ring, stone),
       meta: { size, stone: stone.name, ring: ring.name },
     });
     setAdded(true);
-    // Phones show the confirmation on the fixed button itself; a toast would cover it.
     if (!phone) showToast(`${ring.name} with ${stone.name} added to your bag`);
+    return undefined;
   };
-
   const restart = () => {
     setAdded(false);
-    setParams({}, { replace: true });
-    setOpen('ring');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      // nothing saved
+    }
+    navigate('/design-your-ring');
   };
 
-  if (phone) {
-    const s = { ring, stone, size, stones, sizes, price, perOz, fresh, added, ready, error, open, setOpen, chooseRing, chooseStone, chooseSize, onCta, restart, configPrice, isB2B, ringPercent, trust: TRUST };
-    return <MobileStudio s={s} />;
-  }
+  // Step change: the new step's pieces rise in.
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.from('.st-anim > *', { opacity: 0, y: 28, duration: 0.7, stagger: 0.08, ease: 'expo.out', clearProps: 'all' });
+    },
+    { scope: root, dependencies: [step] },
+  );
+
+  const stepIndex = step === 'mounting' ? 0 : 1;
+  // What step 2 holds, also while the visitor is back on step 1.
+  const pickedStone = stone || (step === 'mounting' ? stones.find((s) => s.slug === (params.get('stone') || remembered.stone)) : null);
+  const pickedSize = size || (step === 'mounting' ? params.get('size') || remembered.size : null);
+  const fromAll = list.length ? Math.min(...list.map((m) => m.fromPrice)) : 0;
 
   return (
-    <div className="dyr">
-      <header className="dyr-head">
-        <div>
-          <p className="dyr-eyebrow">Bespoke atelier</p>
-          <h1 className="dyr-title">
+    <div className={`st st-${step}`} ref={root}>
+      <header className="st-head">
+        <div className="st-intro">
+          <p className="st-eyebrow">Bespoke atelier</p>
+          <h1 className="st-title">
             Design your <em>own ring</em>
           </h1>
+          <p className="st-lead">
+            {step === 'mounting'
+              ? 'Begin with the setting. Every mounting is cast in solid gold and finished by hand.'
+              : 'Now the heart of it: choose your gemstone and size. The preview and price update as you go.'}
+          </p>
         </div>
-        <p className="dyr-head-note">
-          Three choices, one minute. Priced live on today&apos;s gold rate
-          {perOz ? <strong> · {formatPrice(perOz)}/oz</strong> : null}
-        </p>
+        <ol className="st-steps" aria-label="Steps">
+          {STEPS.map((s, i) => {
+            const done = i < stepIndex || (i === 0 && ring);
+            const current = i === stepIndex;
+            const disabled = i === 1 && !ring;
+            return (
+              <li key={s.id} className={`${current ? 'cur' : ''}${done ? ' done' : ''}`}>
+                <button type="button" disabled={disabled || current} onClick={i === 0 ? goMounting : goCustomize} aria-current={current ? 'step' : undefined}>
+                  <span className="st-step-n">{done && !current ? '✓' : `0${i + 1}`}</span>
+                  <span className="st-step-t">
+                    <b>{s.label}</b>
+                    <small>{i === 0 && ring ? ring.name : i === 1 && pickedStone ? [pickedStone.name, pickedSize && `US ${pickedSize}`].filter(Boolean).join(' · ') : s.hint}</small>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </header>
 
-      <div className="dyr-grid">
-        <Stage ring={ring} stone={stone} stones={CONFIG_STONES} />
-
-        <div className="dyr-panel">
-          <Section n={1} title="Setting" value={ring?.name} open={open === 'ring'} onOpen={() => setOpen(open === 'ring' ? null : 'ring')}>
-            <RingOptions rings={CONFIG_RINGS} selected={ring} onChoose={chooseRing} configPrice={configPrice} />
-          </Section>
-
-          <Section
-            n={2}
-            title="Gemstone"
-            value={stone?.name}
-            open={open === 'stone'}
-            locked={!ring}
-            onOpen={() => setOpen(open === 'stone' ? null : 'stone')}
-          >
-            <StoneOptions stones={stones} ring={ring} selected={stone} onChoose={chooseStone} configPrice={configPrice} />
-          </Section>
-
-          <Section n={3} title="Ring size" value={size && `US ${size}`} open={open === 'size'} locked={!ring} onOpen={() => setOpen(open === 'size' ? null : 'size')}>
-            <SizeOptions sizes={sizes} selected={size} onChoose={chooseSize} />
-            <div className="dyr-size-foot">
-              <span>Not sure? Order your best guess, we resize free within 60 days.</span>
-              <button type="button" className="dyr-link" onClick={() => setGuide((g) => !g)} aria-expanded={guide}>
-                {guide ? 'Hide size guide' : 'Size guide'}
-              </button>
-            </div>
-            {guide && <SizeGuide />}
-          </Section>
-
-          <div className={`dyr-buy${ready ? ' ready' : ''}`}>
-            <div className="dyr-buy-top">
-              <div>
-                <p className="dyr-buy-lbl">{stone ? 'Your ring' : ring ? 'Setting from' : 'Starting from'}</p>
-                <p className="dyr-buy-price">
-                  {isB2B && price && price.retail > price.total && <s>{formatPrice(price.retail)}</s>}
-                  {price ? formatPrice(price.total) : formatPrice(configPrice(Math.min(...CONFIG_RINGS.map((r) => r.goldValue + r.craftFee))))}
-                </p>
-              </div>
-              {ring && (
-                <button type="button" className="dyr-link" onClick={() => setBreakdown((b) => !b)} aria-expanded={breakdown}>
-                  {breakdown ? 'Hide breakdown' : 'Price breakdown'}
-                </button>
-              )}
-            </div>
-            {breakdown && price && <PriceBreakdown ring={ring} stone={stone} price={price} perOz={perOz} isB2B={isB2B} ringPercent={ringPercent} />}
-            {error && <p className="field-error">{error}</p>}
-            <button type="button" className="btn-gold dyr-cta" onClick={onCta} disabled={Boolean(error)}>
-              {cta}
-              {ready && !added && price ? ` · ${formatPrice(price.total)}` : ''}
-            </button>
-            <p className="dyr-buy-note">
-              {ring ? `Handcrafted in ${fresh?.delivery || ring.deliveryText}` : 'Handcrafted to order'} · Secure insured delivery
-              {added && (
-                <>
-                  {' · '}
-                  <button type="button" className="dyr-link" onClick={restart}>
-                    Design another
-                  </button>
-                </>
-              )}
-            </p>
-          </div>
-
-          <ul className="dyr-trust">
-            {TRUST.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
+      <div className="st-anim" key={step}>
+        {step === 'mounting' ? (
+          <MountingStep list={list} selected={ring} onSelect={selectMounting} configPrice={configPrice} />
+        ) : (
+          <CustomizeStep
+            ring={ring}
+            stone={stone}
+            size={size}
+            stones={stones}
+            onStone={(s) => update({ stone: s.slug })}
+            onSize={(v) => update({ size: v })}
+            onChangeMounting={goMounting}
+            price={price}
+            perOz={perOz}
+            isB2B={isB2B}
+            ringPercent={ringPercent}
+            error={shownError}
+            ready={ready}
+            added={added}
+            cta={cta}
+            onCta={onCta}
+            restart={restart}
+            delivery={fresh?.delivery || ring.deliveryText}
+          />
+        )}
       </div>
+
+      {/* Bottom action bar: step 1 always; step 2 on phones (the summary card holds the button on desktop). */}
+      {step === 'mounting' && list.length > 0 && (
+        <div className={`st-bar${ring ? ' on' : ''}`}>
+          <div className="st-bar-info">
+            {ring ? (
+              <>
+                <img src={ring.thumb} alt="" />
+                <span>
+                  <small>{[ring.metal, ring.setting].filter(Boolean).join(' · ')}</small>
+                  <b>{ring.name}</b>
+                </span>
+              </>
+            ) : (
+              <span>
+                <small>Rings from</small>
+                <b>{formatPrice(configPrice(fromAll))}</b>
+              </span>
+            )}
+          </div>
+          <button type="button" className="btn-gold st-next" onClick={goCustomize} disabled={!ring}>
+            {ring ? 'Continue' : 'Select a mounting'} <i aria-hidden="true">→</i>
+          </button>
+        </div>
+      )}
+      {step === 'customize' && phone && (
+        <div className="st-bar on">
+          <div className="st-bar-info">
+            <span>
+              <small>{stone ? 'Total' : 'Mounting'}</small>
+              <b>{formatPrice(price.total)}</b>
+            </span>
+          </div>
+          <button type="button" className={`btn-gold st-next${added ? ' done' : ''}`} onClick={onCta} disabled={Boolean(shownError)}>
+            {!stone ? 'Choose gemstone' : !size ? 'Choose size' : added ? '✓ View bag' : 'Add to Bag'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

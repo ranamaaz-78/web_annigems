@@ -1,4 +1,4 @@
-/* PRODUCT GRID (shared by both card options) */
+/* PRODUCT GRID */
 .prod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 24px}
 .prod-grid.cols5{grid-template-columns:repeat(5,1fr)}
 .prod-grid.cols3{grid-template-columns:repeat(3,1fr)}

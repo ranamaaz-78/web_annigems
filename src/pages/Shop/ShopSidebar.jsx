@@ -1,9 +1,9 @@
-import { CATEGORIES, MAX_PRICE, STONE_FILTERS } from '../../data/catalog';
-import { formatPrice, formatPriceRounded } from '../../utils/format';
+import { CATEGORIES, STONE_FILTERS } from '../../data/catalog';
+import PriceRange from './PriceRange';
 
 const CATEGORY_OPTIONS = [{ id: 'all', label: 'All' }, ...CATEGORIES];
 
-export default function ShopSidebar({ category, maxPrice, stones, onCategory, onMaxPrice, onToggleStone, onReset, open, onClose, count }) {
+export default function ShopSidebar({ category, priceBounds, priceValue, rangePrices, stones, onCategory, onPriceRange, onToggleStone, onReset, open, onClose, count }) {
   return (
     <>
     {/* Phones and tablets: the sidebar is a bottom sheet opened by the Filters button */}
@@ -28,20 +28,7 @@ export default function ShopSidebar({ category, maxPrice, stones, onCategory, on
 
       <div className="sb-section">
         <p className="sb-title">Price Range</p>
-        <input
-          type="range"
-          className="price-slider"
-          min="0"
-          max={MAX_PRICE}
-          step="50"
-          value={maxPrice}
-          onChange={(e) => onMaxPrice(Number(e.target.value))}
-          aria-label="Maximum price"
-        />
-        <div className="price-labels">
-          <span>{formatPriceRounded(0)}</span>
-          <span>{maxPrice >= MAX_PRICE ? `${formatPriceRounded(MAX_PRICE)}+` : formatPrice(maxPrice)}</span>
-        </div>
+        <PriceRange bounds={priceBounds} value={priceValue} prices={rangePrices} onChange={onPriceRange} />
       </div>
 
       <div className="sb-section">
