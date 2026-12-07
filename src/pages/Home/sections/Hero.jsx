@@ -1,193 +1,323 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND, HOME } from '../../../data/site';
-import { gsap, prefersReducedMotion, ScrollTrigger, SplitText, useGSAP } from '../../../lib/gsap';
+import { PRODUCTS } from '../../../data/products';
+import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from '../../../lib/gsap';
 import { introGate, introReady, reportIntroProgress } from '../../../lib/introGate';
-import { splitFirstSentence } from '../../../utils/text';
+import { formatPriceRounded } from '../../../utils/format';
 
-// VIDEO BANNER. A looping reel plays behind very large type. The chapter list under it follows the video
-// (the reel shows one stone every 4 seconds) and jumps to a stone on click. The film is full-bleed.
-// A video set in the admin (home.hero.video) replaces the built-in reel.
-// 1080p landscape film for wide screens, 1080x1920 portrait film for phones; AV1 where the browser plays it
-// (about half the size of H.264 at the same quality), H.264 everywhere else.
-const REEL = {
-  landscape: { av1: '/videos/reel-1080.av1.mp4', h264: '/videos/reel-1080.mp4', poster: '/videos/reel-1080.webp' },
-  portrait: { av1: '/videos/reel-portrait.av1.mp4', h264: '/videos/reel-portrait.mp4', poster: '/videos/reel-portrait.webp' },
+// HERO — full-screen campaign slider, in the manner of the big jewellery houses' homepages: each slide is one
+// collection told with a large photograph and editorial type. Two kinds of slide:
+//  - "scene": a lifestyle photograph fills the screen, type sits over a soft shade;
+//  - "piece": a jewel shot on black fills the right side and melts into the page, type on the left.
+// A new slide wipes in like a curtain over the last one while its photo settles from a slow zoom.
+// The bottom bar names every collection, shows the time left on the current one and jumps on click.
+const SLIDE_MS = 7000;
+const img = (name, w) => `/images/campaign/${name}-${w}.webp`;
+
+const fromPrice = (cat) => {
+  const prices = PRODUCTS.filter((p) => p.category === cat && p.price > 0).map((p) => p.price);
+  return prices.length ? `From ${formatPriceRounded(Math.min(...prices))}` : null;
 };
-const pickReel = () => {
-  const portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
-  const set = portrait ? REEL.portrait : REEL.landscape;
-  const av1 = document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.08"') !== '';
-  return { src: av1 ? set.av1 : set.h264, poster: set.poster, portrait };
-};
-const CHAPTERS = ['Ruby', 'Sapphire', 'Emerald', 'Diamond'];
-const CHAPTER_S = 4; // seconds per stone in the built-in reel
+
+function buildSlides(hero) {
+  return [
+    {
+      id: 'signature',
+      kind: 'scene',
+      label: 'Signature',
+      image: 'signature',
+      widths: [1000, 1920],
+      eyebrow: (hero.eyebrow || 'Handcrafted Fine Jewelry · Since {since}').replace('{since}', BRAND.since).replace(/\s*·\s*Since\s*$/, ''),
+      lines: [hero.titleLine1 || 'Where Gold', hero.titleLine2 || 'Meets Artistry'],
+      text: hero.text || 'Rings, necklaces, earrings and bracelets crafted in 18K gold and set with certified stones.',
+      cta: { label: hero.primaryCta?.label || 'Shop Collection', to: hero.primaryCta?.to || '/shop' },
+      link: { label: 'Design your ring', to: '/design-your-ring' },
+      focus: '62% 50%',
+    },
+    {
+      id: 'necklaces',
+      kind: 'piece',
+      label: 'Necklaces',
+      image: 'necklace',
+      widths: [640, 1100],
+      eyebrow: 'The Necklace Edit',
+      lines: ['Close to', 'the heart'],
+      text: 'Pendants and fine chains in 18K gold, from a single diamond to a Burmese ruby drop.',
+      cta: { label: 'Shop necklaces', to: '/shop?cat=necklaces' },
+      note: fromPrice('necklaces'),
+      tint: '#c0392b',
+      pieces: { main: 'n2', alt: 'n1' },
+    },
+    {
+      id: 'earrings',
+      kind: 'piece',
+      label: 'Earrings',
+      image: 'earrings',
+      widths: [640, 1100],
+      eyebrow: 'Earrings',
+      lines: ['Light that', 'moves with you'],
+      text: 'Studs, drops and chandeliers that catch every turn of the head.',
+      cta: { label: 'Shop earrings', to: '/shop?cat=earrings' },
+      note: fromPrice('earrings'),
+      tint: '#2f5fd0',
+      pieces: { main: 'e2', alt: 'e1' },
+    },
+    {
+      id: 'bracelets',
+      kind: 'piece',
+      label: 'Bracelets',
+      image: 'bracelet',
+      widths: [640, 1100],
+      eyebrow: 'Bracelets & Bangles',
+      lines: ['Made to be', 'worn every day'],
+      text: 'Tennis bracelets and sapphire bangles, set by hand stone by stone.',
+      cta: { label: 'Shop bracelets', to: '/shop?cat=bracelets' },
+      note: fromPrice('bracelets'),
+      tint: '#c9a84c',
+      pieces: { main: 'b2', alt: 'b1', fit: 'contain' }, // the bangle runs edge to edge: show all of it
+    },
+    {
+      id: 'bespoke',
+      kind: 'scene',
+      label: 'Bespoke',
+      image: 'atelier',
+      widths: [1000, 1920],
+      eyebrow: 'The Atelier',
+      lines: ['Your ring,', 'made by hand'],
+      text: 'Choose the setting, the stone and the size. Our jewellers craft it for you in four to six weeks.',
+      cta: { label: 'Design your ring', to: '/design-your-ring' },
+      link: { label: 'Our story', to: '/about' },
+      focus: '58% 40%',
+    },
+  ];
+}
+
+const product = (id) => PRODUCTS.find((p) => p.id === id || p.slug === id) ?? null;
+
+function Tag({ p, live }) {
+  if (!p) return null;
+  return (
+    <Link className="hs-tag" to={`/product/${p.id}`} tabIndex={live ? 0 : -1}>
+      <span>{p.name}</span>
+      <b>{formatPriceRounded(p.price)}</b>
+    </Link>
+  );
+}
+
+// "piece" slides: an editorial collage. A tall arched photograph of the hero piece, a mood shot of the
+// collection and a second piece, overlapping like a magazine spread, over the collection's name set large.
+function Collage({ s, live, load }) {
+  const main = product(s.pieces?.main);
+  const alt = product(s.pieces?.alt);
+  return (
+    <div className="hs-collage">
+      <span className="hs-word" aria-hidden="true">
+        {s.label}
+      </span>
+      <figure className={`hs-fig hs-main${s.pieces?.fit === 'contain' ? ' fit' : ''}`}>
+        <div className="hs-frame">
+          {load && <img src={img(s.image, 1100)} srcSet={`${img(s.image, 640)} 640w, ${img(s.image, 1100)} 1100w`} sizes="(max-width: 900px) 62vw, 30vw" alt={main?.name || ''} draggable="false" />}
+        </div>
+        <Tag p={main} live={live} />
+      </figure>
+      <figure className="hs-fig hs-mood">
+        <div className="hs-frame">
+          {load && <img src={img(`${s.image}-mood`, 640)} srcSet={`${img(`${s.image}-mood`, 400)} 400w, ${img(`${s.image}-mood`, 640)} 640w`} sizes="(max-width: 900px) 30vw, 15vw" alt="" draggable="false" />}
+        </div>
+      </figure>
+      <figure className="hs-fig hs-alt">
+        <div className="hs-frame">
+          {load && <img src={img(`${s.image}-alt`, 700)} srcSet={`${img(`${s.image}-alt`, 420)} 420w, ${img(`${s.image}-alt`, 700)} 700w`} sizes="(max-width: 900px) 30vw, 14vw" alt={alt?.name || ''} draggable="false" />}
+        </div>
+        <Tag p={alt} live={live} />
+      </figure>
+    </div>
+  );
+}
+
+// The first slide carries the page's h1; the others are h2.
+const Heading = ({ level, ...props }) => (level === 1 ? <h1 {...props} /> : <h2 {...props} />);
 
 export default function Hero() {
   const root = useRef(null);
-  const video = useRef(null);
   const reduced = prefersReducedMotion();
-  const hero = HOME.hero ?? {};
-  const custom = hero.video || null; // admin video: no chapters (we do not know its timing)
-  const [playing, setPlaying] = useState(!reduced);
-  const [chapter, setChapter] = useState(0);
-  const [reel] = useState(() => (custom ? { src: custom, poster: hero.videoPoster, portrait: false } : pickReel()));
+  const [slides] = useState(() => buildSlides(HOME.hero ?? {}));
+  const [active, setActive] = useState(0);
+  const [prev, setPrev] = useState(null);
+  const [ready, setReady] = useState(false); // intro done: type may show
+  const [loaded, setLoaded] = useState(1); // slides whose photos may load (the rest follow the first)
+  const [hold, setHold] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const touch = useRef(null);
 
-  // Loader: report buffering to the first-load curtain and release it once the film can play.
+  const go = (i) => {
+    const n = (i + slides.length) % slides.length;
+    if (n === active) return;
+    setPrev(active);
+    setActive(n);
+    setLoaded(slides.length);
+  };
+
+  // Loader: wait for the first photograph only.
+  const onFirst = () => {
+    reportIntroProgress(1);
+    introReady();
+  };
   useEffect(() => {
-    const v = video.current;
-    if (!v) return undefined;
-    const update = () => {
-      const need = Math.min(v.duration || 4, 4); // the first stone is enough to start
-      if (v.buffered.length) reportIntroProgress(v.buffered.end(0) / need);
-      if (v.readyState >= 3) introReady();
-    };
-    const events = ['progress', 'loadeddata', 'canplay', 'canplaythrough'];
-    events.forEach((e) => v.addEventListener(e, update));
-    v.addEventListener('error', introReady);
-    update();
+    reportIntroProgress(0.3);
+    const first = root.current?.querySelector('.hs-slide img');
+    if (first?.complete && first.naturalWidth) onFirst();
+    let alive = true;
+    introGate.ready.then(() => {
+      if (!alive) return;
+      setTimeout(() => setReady(true), reduced ? 0 : 350);
+      setTimeout(() => setLoaded(slides.length), 1200);
+    });
     return () => {
-      events.forEach((e) => v.removeEventListener(e, update));
-      v.removeEventListener('error', introReady);
+      alive = false;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Autoplay while on screen, visible, and not being looked at.
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.25 });
+    if (root.current) io.observe(root.current);
+    const onVis = () => setVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
-
-  // Play only while the banner is on screen (saves battery and keeps scrolling smooth).
+  const playing = ready && !reduced && !hold && visible;
   useEffect(() => {
-    const v = video.current;
-    if (!v) return undefined;
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && playing) v.play().catch(() => {});
-      else v.pause();
-    });
-    io.observe(v);
-    return () => io.disconnect();
-  }, [playing]);
+    if (!playing) return undefined;
+    const t = setTimeout(() => go(active + 1), SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [playing, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Chapter follows the video.
-  useEffect(() => {
-    const v = video.current;
-    if (!v || custom) return undefined;
-    const onTime = () => setChapter(Math.min(CHAPTERS.length - 1, Math.floor(v.currentTime / CHAPTER_S)));
-    v.addEventListener('timeupdate', onTime);
-    return () => v.removeEventListener('timeupdate', onTime);
-  }, [custom]);
-
-  const toggle = () => {
-    const v = video.current;
-    if (!v) return;
-    if (v.paused) {
-      v.play().catch(() => {});
-      setPlaying(true);
-    } else {
-      v.pause();
-      setPlaying(false);
-    }
-  };
-  const jump = (i) => {
-    const v = video.current;
-    if (!v) return;
-    v.currentTime = i * CHAPTER_S + 0.6; // just after the swap
-    setChapter(i);
-    if (v.paused) {
-      v.play().catch(() => {});
-      setPlaying(true);
-    }
-  };
-
+  // Scroll: the slide drifts down and the type lifts away.
   useGSAP(
     () => {
       if (reduced) return undefined;
-      const split = SplitText.create('.hv-title', { type: 'lines', mask: 'lines' });
-      // Starts when the loader lifts (immediately when coming back to the home page later).
-      const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
-      introGate.ready.then(() => tl.delay(0.35).play());
-      tl.from('.hv-video', { scale: 1.18, duration: 2.2 }, 0)
-        .from(split.lines, { yPercent: 115, duration: 1.25, stagger: 0.12 }, 0.25)
-        .from('.hv-ey, .hv-copy > *, .hv-chapters, .hv-play', { opacity: 0, y: 16, duration: 0.9, stagger: 0.07 }, 0.7);
-
-      // Scroll: the frame eases back and rounds off while the type lifts away.
-      const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.5 };
-      gsap.to('.hv-frame', { scale: 0.9, borderRadius: 36, ease: 'none', scrollTrigger: st });
-      gsap.to('.hv-content', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } });
-      return () => {
-        split.revert();
-        ScrollTrigger.refresh();
-      };
+      const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 };
+      gsap.to('.hs-stack', { yPercent: 14, ease: 'none', scrollTrigger: st });
+      gsap.to('.hs-copies', { yPercent: -20, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '65% top' } });
+      return () => ScrollTrigger.refresh();
     },
     { scope: root },
   );
 
-  const [textLine1, textLine2] = splitFirstSentence(hero.text || 'Bespoke rings, necklaces, earrings and bracelets crafted in 18K gold. Every piece tells a story. Every stone speaks in colour.');
-  const cta = hero.primaryCta ?? { label: 'Shop Collection', to: '/shop' };
-  const eyebrow = (hero.eyebrow || 'Handcrafted Fine Jewelry · Since {since}').replace('{since}', BRAND.since);
+  // Swipe on touch screens.
+  const onTouchStart = (e) => {
+    touch.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e) => {
+    if (touch.current == null) return;
+    const dx = e.changedTouches[0].clientX - touch.current;
+    touch.current = null;
+    if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1));
+  };
 
   return (
-    <section className="hv" ref={root} aria-label="Featured">
-      <div className="hv-frame">
-        <video
-          ref={video}
-          className={`hv-video${reel.portrait ? ' is-portrait' : ''}`}
-          src={reel.src}
-          poster={reel.poster}
-          autoPlay={!reduced}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-        <div className="hv-shade" aria-hidden="true" />
+    <section
+      className={`hs${ready ? ' is-ready' : ''}${playing ? '' : ' is-held'}`}
+      ref={root}
+      aria-roledescription="carousel"
+      aria-label="Collections"
+      style={{ '--slide-ms': `${SLIDE_MS}ms` }}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      <div className="hs-stack">
+        {slides.map((s, i) => (
+          <div
+            key={s.id}
+            className={`hs-slide ${s.kind}${i === active ? ' on' : ''}${i === prev ? ' prev' : ''}`}
+            style={{ '--tint': s.tint || 'transparent', '--focus': s.focus || '50% 50%' }}
+            aria-hidden={i !== active}
+          >
+            {s.kind === 'piece' ? (
+              <Collage s={s} live={i === active} load={i < loaded} />
+            ) : (
+            <div className="hs-media">
+              {i < loaded && (
+                <img
+                  src={img(s.image, s.widths[1])}
+                  srcSet={`${img(s.image, s.widths[0])} ${s.widths[0]}w, ${img(s.image, s.widths[1])} ${s.widths[1]}w`}
+                  sizes={s.kind === 'scene' ? '(max-width: 900px) 200vw, 100vw' : '(max-width: 900px) 100vw, 56vw'}
+                  alt=""
+                  draggable="false"
+                  fetchPriority={i === 0 ? 'high' : 'low'}
+                  decoding={i === 0 ? 'sync' : 'async'}
+                  onLoad={i === 0 ? onFirst : undefined}
+                />
+              )}
+            </div>
+            )}
+            <div className="hs-shade" />
+          </div>
+        ))}
+      </div>
 
-        <div className="hv-content">
-          <p className="hv-ey">{eyebrow}</p>
-          <h1 className="hv-title">
-            {hero.titleLine1 || 'Where Gold'}
-            <br />
-            <em>{hero.titleLine2 || 'Meets Artistry'}</em>
-          </h1>
-          <div className="hv-copy">
-            <p>
-              {textLine1}
-              {textLine2 && <> {textLine2}</>}
+      <div className="hs-copies">
+        {slides.map((s, i) => (
+          <div key={s.id} className={`hs-copy ${s.kind}${i === active ? ' on' : ''}`} aria-hidden={i !== active}>
+            <p className="hs-ey">
+              <span>0{i + 1}</span>
+              <i aria-hidden="true" />
+              {s.eyebrow}
             </p>
-            <div className="hv-ctas">
-              <Link className="hv-btn" to={cta.to || '/shop'} data-magnetic>
-                {cta.label || 'Shop Collection'} <i>→</i>
+            <Heading level={i === 0 ? 1 : 2} className="hs-title">
+              {s.lines.map((line, l) => (
+                <span className="hs-line" key={line}>
+                  <span style={{ transitionDelay: `${0.25 + l * 0.1}s` }}>{l === 1 ? <em>{line}</em> : line}</span>
+                </span>
+              ))}
+            </Heading>
+            <p className="hs-text">{s.text}</p>
+            <div className="hs-ctas">
+              <Link className="hs-btn" to={s.cta.to} tabIndex={i === active ? 0 : -1} data-magnetic>
+                {s.cta.label} <i aria-hidden="true">→</i>
               </Link>
-              <Link className="hv-link" to="/design-your-ring">
-                Design your ring
-              </Link>
+              {s.link && (
+                <Link className="hs-link" to={s.link.to} tabIndex={i === active ? 0 : -1}>
+                  {s.link.label}
+                </Link>
+              )}
+              {s.note && <span className="hs-note">{s.note}</span>}
             </div>
           </div>
-        </div>
+        ))}
+      </div>
 
-        <div className="hv-bar">
-          <button type="button" className="hv-play" onClick={toggle} aria-label={playing ? 'Pause video' : 'Play video'}>
-            {playing ? (
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                <rect x="2" y="1" width="3" height="10" rx="1" fill="currentColor" />
-                <rect x="7" y="1" width="3" height="10" rx="1" fill="currentColor" />
-              </svg>
-            ) : (
-              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
-              </svg>
-            )}
+      <div className="hs-bar" onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={() => setHold(false)}>
+        <div className="hs-count" aria-live="polite">
+          <b>0{active + 1}</b>
+          <span>/ 0{slides.length}</span>
+        </div>
+        <ol className="hs-nav">
+          {slides.map((s, i) => (
+            <li key={s.id} className={i === active ? 'on' : ''}>
+              <button type="button" onClick={() => go(i)} aria-current={i === active} aria-label={`Show ${s.label}`}>
+                <span>{s.label}</span>
+                <i aria-hidden="true" key={`${i}-${active}`} />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className="hs-arrows">
+          <button type="button" onClick={() => go(active - 1)} aria-label="Previous collection">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
           </button>
-          {!custom && (
-            <ol className="hv-chapters" aria-label="Stones in the film">
-              {CHAPTERS.map((name, i) => (
-                <li key={name} className={chapter === i ? 'on' : ''}>
-                  <button type="button" onClick={() => jump(i)} aria-current={chapter === i}>
-                    <b>0{i + 1}</b> {name}
-                    <i className={playing ? '' : 'paused'} aria-hidden="true" key={`${i}-${chapter}`} />
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
+          <button type="button" onClick={() => go(active + 1)} aria-label="Next collection">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
       </div>
     </section>

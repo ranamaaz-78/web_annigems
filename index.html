@@ -21,6 +21,17 @@
       try {
         localStorage.removeItem('aani-theme');
       } catch (e) {}
+      // Home page: start fetching the banner's first photograph while the store data loads.
+      if (location.pathname === '/') {
+        var l = document.createElement('link');
+        l.rel = 'preload';
+        l.as = 'image';
+        l.href = '/images/campaign/signature-1920.webp';
+        l.setAttribute('imagesrcset', '/images/campaign/signature-1000.webp 1000w, /images/campaign/signature-1920.webp 1920w');
+        l.setAttribute('imagesizes', '(max-width: 900px) 200vw, 100vw');
+        l.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(l);
+      }
     </script>
   </head>
   <body>
