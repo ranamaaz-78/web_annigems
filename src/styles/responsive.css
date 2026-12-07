@@ -2,7 +2,6 @@
 @media(max-width:1200px){
   .prod-grid{grid-template-columns:repeat(3,1fr)}
   .prod-grid.cols5{grid-template-columns:repeat(3,1fr)}
-  .test-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:1024px){
   .shop-layout{grid-template-columns:1fr}
@@ -26,7 +25,6 @@
 }
 @media(max-width:480px){
   .prod-grid,.prod-grid.cols5{grid-template-columns:1fr 1fr;gap:12px}
-  .test-grid{grid-template-columns:1fr}
   .form-r2{grid-template-columns:1fr}
   .co-steps{gap:4px}
   .co-step{font-size:11px;gap:4px}
